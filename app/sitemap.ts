@@ -1,30 +1,25 @@
 import type { MetadataRoute } from "next";
 import { absoluteUrl, books } from "@/lib/content";
 import { localizedPath, localizedRoutes, type Locale } from "@/lib/i18n-config";
+import { getPodcastEpisodes } from "@/lib/podcast-rss";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const routes = localizedRoutes.map((route) => (route === "/" ? "" : route));
-  const translatedLocales: Locale[] = ["fr", "sv"];
+export const revalidate = 3600;
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const locales: Locale[] = ["fr", "sv"];
   const bookRoutes = books.map((book) => `/books/${book.slug}`);
+  const episodeRoutes = (await getPodcastEpisodes()).map((episode) => ({
+    url: absoluteUrl(`/podcast/${episode.slug}`),
+    ...(episode.publishedAt ? { lastModified: new Date(episode.publishedAt) } : {})
+  }));
 
   return [
-    ...routes.map((route) => ({
-      url: absoluteUrl(route || "/"),
-      lastModified: new Date()
-    })),
-    ...books.map((book) => ({
-      url: absoluteUrl(`/books/${book.slug}`),
-      lastModified: new Date()
-    })),
-    ...translatedLocales.flatMap((locale) => [
-      ...localizedRoutes.map((route) => ({
-        url: absoluteUrl(localizedPath(route, locale)),
-        lastModified: new Date()
-      })),
-      ...bookRoutes.map((route) => ({
-        url: absoluteUrl(localizedPath(route, locale)),
-        lastModified: new Date()
-      }))
-    ])
+    ...localizedRoutes.map((route) => ({ url: absoluteUrl(route) })),
+    ...bookRoutes.map((route) => ({ url: absoluteUrl(route) })),
+    ...locales.flatMap((locale) => [
+      ...localizedRoutes.map((route) => ({ url: absoluteUrl(localizedPath(route, locale)) })),
+      ...bookRoutes.map((route) => ({ url: absoluteUrl(localizedPath(route, locale)) }))
+    ]),
+    ...episodeRoutes
   ];
 }

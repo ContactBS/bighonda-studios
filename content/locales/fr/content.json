@@ -80,27 +80,13 @@
       "highlight": "Une sagesse biblique pour comprendre l'obéissance, la protection et le dessein de Dieu pour la vie chrétienne.",
       "topics": ["Sagesse biblique", "Foi", "Obéissance", "Dessein de Dieu", "Vie chrétienne"],
       "related": {
-        "podcast": "Ajoutez ici des notes de podcast liées.",
-        "events": "Ajoutez ici des idées de réservation liées."
+        "podcast": "Découvrez les enseignements de Saul sur la foi, la sagesse biblique et la transformation.",
+        "events": "Invitez Saul à une conversation sur la foi et la vie quotidienne."
       }
     }
   ],
   "podcast": {
-    "description": "De courtes prédications faciles à écouter pour aider les auditeurs à ne pas se conformer au modèle de ce monde, mais à être transformés par le renouvellement de l'intelligence.",
-    "episodes": [
-      {
-        "title": "Le renouvellement de l'intelligence",
-        "description": "Une courte prédication sur le fait d'être transformé plutôt que modelé par les systèmes qui nous entourent."
-      },
-      {
-        "title": "Ce que nous choisissons de croire",
-        "description": "Un épisode méditatif sur la croyance, la certitude, le doute et les enjeux discrets d'une vision du monde."
-      },
-      {
-        "title": "L'identité avant l'activité",
-        "description": "Un court enseignement sur l'identité, le but et l'apprentissage d'une action issue d'une vie intérieure renouvelée."
-      }
-    ]
+    "description": "De courtes prédications faciles à écouter pour aider les auditeurs à ne pas se conformer au modèle de ce monde, mais à être transformés par le renouvellement de l'intelligence."
   },
   "music": {
     "pageTitle": "Musique par Saul",
@@ -220,7 +206,7 @@
     },
     {
       "question": "Comment les épisodes du podcast sont-ils mis à jour ?",
-      "answer": "Modifiez content/podcast.json. Le site est prêt pour des entrées manuelles et peut ensuite être relié à une récupération RSS au moment de la génération."
+      "answer": "Les nouveaux épisodes proviennent du flux Be Ye Transformed. Une fois publiés, ils apparaissent dans les archives et sur leur propre page après l'actualisation du site."
     }
   ],
   "testimonials": [

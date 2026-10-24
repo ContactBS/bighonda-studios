@@ -3,12 +3,13 @@ import { ButtonLink } from "@/components/ButtonLink";
 import { ContactForm } from "@/components/ContactForm";
 import { LegalNotice } from "@/components/LegalNotice";
 import { SectionHeader } from "@/components/SectionHeader";
-import { faqs, getBookingUrl, getContactEmail, services, testimonials } from "@/lib/content";
+import { absoluteUrl, faqs, getBookingUrl, getContactEmail, services, testimonials } from "@/lib/content";
 import { acceptsDirectPayments } from "@/lib/legal";
 
 export const metadata: Metadata = {
   title: "Teaching & Events",
-  description: "Book Saul Loubassa Bighonda for teaching, sermons, workshops, book talks, interviews, and community events."
+  description: "Invite Saul Loubassa Bighonda for teaching, sermons, workshops, book talks, interviews, and community events.",
+  alternates: { canonical: absoluteUrl("/teaching-events") }
 };
 
 export default function TeachingEventsPage() {
@@ -22,6 +23,7 @@ export default function TeachingEventsPage() {
           <div>
             <SectionHeader
               eyebrow="Teaching & Events"
+              headingLevel={1}
               title="Invite Saul into rooms built for thought, faith, and transformation."
               description="Available for teaching, speaking, sermons, workshops, book talks, podcast interviews, church and community events, photography exhibitions, and custom gatherings."
             />

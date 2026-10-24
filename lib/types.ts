@@ -91,11 +91,24 @@ export type Service = {
 };
 
 export type Episode = {
+  slug: string;
+  guid: string;
   title: string;
   date: string;
+  publishedAt: string;
   description: string;
+  showNotes: string;
   url: string;
-  audioUrl?: string;
+  audioUrl: string;
+  artwork: string;
+  author: string;
+  duration: string;
+  episodeNumber: string;
+  seasonNumber: string;
+  explicit: boolean;
+  topics: string[];
+  transcriptUrl: string;
+  transcriptType: string;
 };
 
 export type Faq = {

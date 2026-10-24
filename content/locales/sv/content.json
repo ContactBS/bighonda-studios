@@ -80,27 +80,13 @@
       "highlight": "Biblisk vishet för att förstå lydnad, beskydd och Guds design för kristet liv.",
       "topics": ["Biblisk vishet", "Tro", "Lydnad", "Guds design", "Kristet liv"],
       "related": {
-        "podcast": "Lägg till relaterade podcastanteckningar här.",
-        "events": "Lägg till relaterade bokningsidéer här."
+        "podcast": "Utforska Sauls undervisning om tro, biblisk vishet och förvandling.",
+        "events": "Bjud in Saul till ett samtal om tro och vardagsliv."
       }
     }
   ],
   "podcast": {
-    "description": "Korta och lättillgängliga predikningar som hjälper lyssnare att inte formas efter världens mönster och system, utan förvandlas genom sinnets förnyelse.",
-    "episodes": [
-      {
-        "title": "Sinnets förnyelse",
-        "description": "En kort predikan om att bli förvandlad i stället för formad av systemen runt omkring oss."
-      },
-      {
-        "title": "Vad vi väljer att tro",
-        "description": "Ett reflekterande avsnitt om tro, visshet, tvivel och de stillsamma insatserna i en världsbild."
-      },
-      {
-        "title": "Identitet före aktivitet",
-        "description": "En kort undervisning om identitet, syfte och att lära sig röra sig från ett förnyat inre liv."
-      }
-    ]
+    "description": "Korta och lättillgängliga predikningar som hjälper lyssnare att inte formas efter världens mönster och system, utan förvandlas genom sinnets förnyelse."
   },
   "music": {
     "pageTitle": "Musik av Saul",
@@ -220,7 +206,7 @@
     },
     {
       "question": "Hur uppdateras podcastavsnitten?",
-      "answer": "Redigera content/podcast.json. Webbplatsen är redo för manuella avsnitt och kan senare kopplas till RSS-hämtning vid build."
+      "answer": "Nya avsnitt hämtas från Be Ye Transformed-flödet. När de har publicerats visas de i arkivet och på egna sidor efter att webbplatsen uppdaterats."
     }
   ],
   "testimonials": [

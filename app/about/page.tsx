@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { ButtonLink } from "@/components/ButtonLink";
 import { SectionHeader } from "@/components/SectionHeader";
-import { site } from "@/lib/content";
+import { NewsletterSignup } from "@/components/NewsletterSignup";
+import { absoluteUrl, site } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "About",
-  description: "About Saul Loubassa Bighonda, founder of Bighonda Studios."
+  description: "About Saul Loubassa Bighonda, founder of Bighonda Studios.",
+  alternates: { canonical: absoluteUrl("/about") }
 };
 
 export default function AboutPage() {
@@ -18,15 +20,17 @@ export default function AboutPage() {
             <Image alt={`Portrait of ${site.ownerName}`} className="object-cover" fill priority sizes="(min-width: 1024px) 42vw, 90vw" src={site.portraitImage} unoptimized />
           </div>
           <div>
-            <SectionHeader eyebrow="About" title={site.ownerName} description={site.aboutBio} />
+            <SectionHeader eyebrow="About" headingLevel={1} title={site.ownerName} description={site.aboutBio} />
             <p className="mt-8 border-l-4 border-bronze pl-5 text-xl leading-9 text-ink/75">{site.mission}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <ButtonLink href="/contact">Contact Saul</ButtonLink>
-              <ButtonLink href="/teaching-events" variant="secondary">Book Saul</ButtonLink>
+              <ButtonLink href="/teaching-events" variant="secondary">Invite Saul</ButtonLink>
             </div>
           </div>
         </div>
       </section>
+      <section className="section-pad"><div className="content-wrap podcast-prose"><h2 className="font-serif text-4xl">Explore Saul&apos;s work</h2><p className="mt-4 leading-8 text-ink/72">Read his books, listen to Be Ye Transformed, view his photographs, hear Music by Saul, and explore his teaching videos.</p><div className="mt-7 flex flex-wrap gap-3"><ButtonLink href="/books" variant="secondary">Books</ButtonLink><ButtonLink href="/podcast" variant="secondary">Podcast</ButtonLink><ButtonLink href="/photography" variant="secondary">Photography</ButtonLink><ButtonLink href="/music-by-saul" variant="secondary">Music</ButtonLink><ButtonLink href="/teaching-videos" variant="secondary">Teaching Videos</ButtonLink></div></div></section>
+      <NewsletterSignup />
       <section className="section-pad bg-bone">
         <div className="content-wrap">
           <SectionHeader eyebrow="Creative Pillars" title="One studio, several faithful forms." />

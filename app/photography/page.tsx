@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import { LegalNotice } from "@/components/LegalNotice";
 import { PhotoGallery } from "@/components/PhotoGallery";
 import { SectionHeader } from "@/components/SectionHeader";
-import { photos } from "@/lib/content";
+import { absoluteUrl, photos } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Photography",
-  description: "A purchasable photography gallery by Saul Loubassa Bighonda with print, license, and commission inquiry paths."
+  description: "Photography by Saul Loubassa Bighonda, with print, licensing, and commission enquiries.",
+  alternates: { canonical: absoluteUrl("/photography") }
 };
 
 export default function PhotographyPage() {
@@ -15,8 +16,9 @@ export default function PhotographyPage() {
       <div className="content-wrap">
         <SectionHeader
           eyebrow="Photography"
+          headingLevel={1}
           title="Fine-art, editorial, and commissioned images."
-          description="Browse photographs by category, request prints, license images, or commission Saul for a creative session. Images can use local fallback content now and CMS-managed entries after admin setup."
+          description="Browse photographs by category, enquire about prints or licensing, or commission Saul for a creative session."
         />
         <div className="mt-6">
           <LegalNotice />

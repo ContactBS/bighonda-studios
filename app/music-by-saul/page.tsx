@@ -3,12 +3,13 @@ import Image from "next/image";
 import { ButtonLink } from "@/components/ButtonLink";
 import { ConsentEmbed } from "@/components/ConsentEmbed";
 import { SectionHeader } from "@/components/SectionHeader";
-import { getRecentMusicReleases, music } from "@/lib/content";
+import { absoluteUrl, getRecentMusicReleases, music } from "@/lib/content";
 import type { MusicRelease } from "@/lib/types";
 
 export const metadata: Metadata = {
   title: "Music by Saul",
   description: "Songs written and produced by Saul Loubassa Bighonda, blending faith, reflection, transformation, and AI-assisted musical production.",
+  alternates: { canonical: absoluteUrl("/music-by-saul") },
   keywords: [
     "Saul Loubassa Bighonda music",
     "Music by Saul",
@@ -50,7 +51,7 @@ export default function MusicBySaulPage() {
             <SectionHeader
               eyebrow="Artist page"
               title="Faith, reflection, and experimental production."
-              description="Listen through Saul's artist profiles, then update the local release list as new songs are published."
+              description="Listen to Saul's songs and explore the ideas behind the music."
             />
             <div className="mt-8">
               <ButtonLink href="/contact">Discuss music or creative work</ButtonLink>

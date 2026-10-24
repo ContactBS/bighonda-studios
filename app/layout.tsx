@@ -3,6 +3,7 @@ import { CookieConsent } from "@/components/CookieConsent";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { JsonLd } from "@/components/JsonLd";
+import { NewsletterSignup } from "@/components/NewsletterSignup";
 import { normalizeLocale } from "@/lib/i18n-config";
 import { absoluteUrl, site } from "@/lib/content";
 import "./globals.css";
@@ -17,7 +18,6 @@ export const metadata: Metadata = {
   openGraph: {
     title: `${site.brandName} | ${site.ownerName}`,
     description: site.seoDescription,
-    url: absoluteUrl(),
     siteName: site.brandName,
     images: [
       {
@@ -52,21 +52,29 @@ export default async function RootLayout({ children, params }: RootLayoutProps) 
     "@graph": [
       {
         "@type": "Person",
-        "@id": `${absoluteUrl()}/#person`,
+        "@id": absoluteUrl("/#person"),
         name: site.ownerName,
         url: absoluteUrl(),
         jobTitle: "Writer, podcaster, photographer, songwriter, music producer, teacher, and speaker",
         image: absoluteUrl(site.portraitImage),
-        sameAs: site.socialLinks.map((link) => link.url)
+        sameAs: site.socialLinks.filter((link) => ["Instagram", "YouTube", "Spotify", "Apple Music"].includes(link.label)).map((link) => link.url)
       },
       {
         "@type": "Organization",
-        "@id": `${absoluteUrl()}/#organization`,
+        "@id": absoluteUrl("/#organization"),
         name: site.brandName,
         url: absoluteUrl(),
         founder: {
-          "@id": `${absoluteUrl()}/#person`
+          "@id": absoluteUrl("/#person")
         }
+      },
+      {
+        "@type": "WebSite",
+        "@id": absoluteUrl("/#website"),
+        name: site.brandName,
+        url: absoluteUrl(),
+        description: site.seoDescription,
+        publisher: { "@id": absoluteUrl("/#organization") }
       }
     ]
   };
@@ -77,7 +85,7 @@ export default async function RootLayout({ children, params }: RootLayoutProps) 
         <JsonLd data={structuredData} />
         <Header locale={locale} />
         <main>{children}</main>
-        <Footer locale={locale} />
+        <Footer locale={locale} newsletter={<NewsletterSignup locale={locale} variant="footer" />} />
         <CookieConsent />
       </body>
     </html>

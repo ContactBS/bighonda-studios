@@ -42,7 +42,7 @@ export function Header({ locale = defaultLocale }: HeaderProps) {
             <span className="block text-xs uppercase tracking-[0.22em] text-ink/55">Saul Loubassa Bighonda</span>
           </span>
         </Link>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium text-ink/70">
+        <div className="desktop-nav flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium text-ink/70">
           {nav.map((item) => (
             <Link className="transition hover:text-clay focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-bronze" href={localizedInternalHref(item.href, activeLocale)} key={item.href}>
               {labels[item.labelKey]}
@@ -50,6 +50,15 @@ export function Header({ locale = defaultLocale }: HeaderProps) {
           ))}
           <LanguageSwitcher locale={activeLocale} />
         </div>
+        <details className="mobile-menu">
+          <summary className="studio-button studio-button-outline">{activeLocale === "fr" ? "Menu" : activeLocale === "sv" ? "Meny" : "Menu"}</summary>
+          <div className="mobile-menu-panel">
+            {nav.map((item) => (
+              <Link href={localizedInternalHref(item.href, activeLocale)} key={item.href}>{labels[item.labelKey]}</Link>
+            ))}
+            <LanguageSwitcher locale={activeLocale} />
+          </div>
+        </details>
       </nav>
     </header>
   );

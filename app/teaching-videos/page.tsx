@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { ConsentEmbed } from "@/components/ConsentEmbed";
 import { SectionHeader } from "@/components/SectionHeader";
-import { teachingVideos } from "@/lib/content";
+import { absoluteUrl, teachingVideos } from "@/lib/content";
 import type { TeachingVideo } from "@/lib/types";
 
 export const metadata: Metadata = {
   title: "Teaching Videos",
-  description: "Teaching videos, sermons, lessons, reflections, and workshops from Saul Loubassa Bighonda."
+  description: "Teaching videos, sermons, lessons, reflections, and workshops from Saul Loubassa Bighonda.",
+  alternates: { canonical: absoluteUrl("/teaching-videos") }
 };
 
 export default function TeachingVideosPage() {
@@ -18,6 +19,7 @@ export default function TeachingVideosPage() {
       <div className="content-wrap">
         <SectionHeader
           eyebrow="Teaching Videos"
+          headingLevel={1}
           title="Teaching, sermons, lessons, and reflections."
           description="A space for Saul Loubassa Bighonda to share teaching videos, sermons, lessons, reflections, workshops, and other video-based instruction."
         />

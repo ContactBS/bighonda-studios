@@ -9,6 +9,6 @@
   },
   {
     "question": "How are podcast episodes updated?",
-    "answer": "Edit content/podcast.json. The site is ready for manual episode entries and can later be connected to an RSS build-time fetch."
+    "answer": "New episodes are added from the Be Ye Transformed podcast feed. Once published there, they appear in the episode archive and on their own pages after the website refreshes."
   }
 ]

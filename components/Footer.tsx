@@ -20,9 +20,10 @@ const footerNav = [
 
 type FooterProps = {
   locale?: Locale;
+  newsletter?: React.ReactNode;
 };
 
-export function Footer({ locale = defaultLocale }: FooterProps) {
+export function Footer({ locale = defaultLocale, newsletter }: FooterProps) {
   const pathname = usePathname() || "/";
   const activeLocale = getLocaleFromPathname(pathname) || locale;
   const labels = ui[activeLocale];
@@ -30,11 +31,12 @@ export function Footer({ locale = defaultLocale }: FooterProps) {
 
   return (
     <footer className="bg-ink text-bone">
-      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 md:grid-cols-[1.2fr_0.7fr_0.7fr_0.7fr] md:px-8">
+      <div className="footer-grid mx-auto grid max-w-7xl gap-10 px-5 py-14 md:px-8">
         <div>
           <p className="font-serif text-3xl">{site.brandName}</p>
           <p className="mt-4 max-w-xl leading-7 text-bone/70">{site.tagline}</p>
           <p className="mt-8 text-sm text-bone/50">Copyright {new Date().getFullYear()} {site.ownerName}. {labels.footer.copyright}</p>
+          {newsletter}
         </div>
         <div>
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-bronze">{labels.footer.explore}</p>

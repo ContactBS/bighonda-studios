@@ -53,7 +53,7 @@ export function getRecentMusicReleases(limit = 5): MusicRelease[] {
 }
 
 export function getSiteUrl() {
-  return process.env.NEXT_PUBLIC_SITE_URL || "https://bighondastudios.com";
+  return process.env.NEXT_PUBLIC_SITE_URL || "https://www.bighondastudios.com";
 }
 
 export function getContactEmail() {

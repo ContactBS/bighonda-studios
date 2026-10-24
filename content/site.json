@@ -13,8 +13,7 @@
   "newsletter": {
     "headline": "Stay close to the work.",
     "description": "Receive occasional notes on new books, songs, sermons, photographs, essays, and events from Bighonda Studios.",
-    "buttonLabel": "Join the mailing list",
-    "url": "mailto:contact@bighondastudios.com?subject=Newsletter%20signup"
+    "buttonLabel": "Join the mailing list"
   },
   "socialLinks": [
     {

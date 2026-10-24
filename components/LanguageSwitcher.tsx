@@ -10,6 +10,7 @@ type LanguageSwitcherProps = {
 
 export function LanguageSwitcher({ locale }: LanguageSwitcherProps) {
   const pathname = usePathname() || "/";
+  const translationPath = /^\/podcast\/[^/]+$/.test(pathname) ? "/podcast" : pathname;
   const activeLocale = getLocaleFromPathname(pathname) || locale;
   const labels = ui[activeLocale].nav;
 
@@ -23,7 +24,7 @@ export function LanguageSwitcher({ locale }: LanguageSwitcherProps) {
             className={`rounded-sm px-2 py-1 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze ${
               active ? "bg-ink text-bone" : "text-ink/65 hover:bg-bone hover:text-clay"
             }`}
-            href={localizedPath(pathname, targetLocale)}
+            href={localizedPath(translationPath, targetLocale)}
             hrefLang={targetLocale}
             key={targetLocale}
           >

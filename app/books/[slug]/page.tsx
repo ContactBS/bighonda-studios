@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ButtonLink } from "@/components/ButtonLink";
 import { JsonLd } from "@/components/JsonLd";
@@ -25,9 +26,11 @@ export async function generateMetadata({ params }: BookPageProps): Promise<Metad
   return {
     title: book.title,
     description: book.description,
+    alternates: { canonical: absoluteUrl(`/books/${book.slug}`) },
     openGraph: {
       title: book.title,
       description: book.description,
+      url: absoluteUrl(`/books/${book.slug}`),
       images: [book.coverImage],
       type: "book"
     }
@@ -47,15 +50,10 @@ export default async function BookDetailPage({ params }: BookPageProps) {
       "@type": "Person",
       name: book.author
     },
-    datePublished: book.year,
+    ...(book.status === "Published" ? { datePublished: book.year } : {}),
     image: absoluteUrl(book.coverImage),
     description: book.description,
-    url: absoluteUrl(`/books/${book.slug}`),
-    offers: book.purchaseLinks.map((link) => ({
-      "@type": "Offer",
-      url: link.url,
-      availability: "https://schema.org/InStock"
-    }))
+    url: absoluteUrl(`/books/${book.slug}`)
   };
 
   return (
@@ -114,6 +112,11 @@ export default async function BookDetailPage({ params }: BookPageProps) {
           <article className="border border-ink/10 bg-paper p-6">
             <h2 className="font-serif text-2xl text-ink">Related podcast</h2>
             <p className="mt-4 leading-7 text-ink/68">{book.related?.podcast}</p>
+            {book.slug === "what-if-you-were-wrong" ? (
+              <Link className="mt-4 inline-block font-semibold text-clay underline" href="/podcast/exploring-the-risks-and-rewards-of-belief-a-logical-defense-of-faith-a-04bf29c8">
+                Hear Saul introduce the book
+              </Link>
+            ) : null}
           </article>
           <article className="border border-ink/10 bg-paper p-6">
             <h2 className="font-serif text-2xl text-ink">Events</h2>

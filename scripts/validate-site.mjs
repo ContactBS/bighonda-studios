@@ -7,12 +7,17 @@ const requiredFiles = [
   "content/books.json",
   "content/music.json",
   "content/podcast.json",
+  "content/podcast-snapshot.json",
   "content/photos.json",
   "content/videos.json",
   "content/services.json",
   "content/testimonials.json",
   "content/faqs.json",
   "EDITING_GUIDE.md",
+  "PODCAST_ARCHITECTURE.md",
+  "NEWSLETTER_SETUP_GUIDE.md",
+  "SEO_SETUP_GUIDE.md",
+  "SITE_AUDIT.md",
   "MEDIA_UPLOAD_GUIDE.md",
   "CMS_SETUP_GUIDE.md",
   "DEPLOYMENT_GUIDE.md",
@@ -39,6 +44,7 @@ const site = readJson("content/site.json");
 const books = readJson("content/books.json");
 const music = readJson("content/music.json");
 const podcast = readJson("content/podcast.json");
+const podcastSnapshot = readJson("content/podcast-snapshot.json");
 const photos = readJson("content/photos.json");
 const videos = readJson("content/videos.json");
 const services = readJson("content/services.json");
@@ -54,6 +60,17 @@ assert(Array.isArray(photos) && photos.length >= 1, "content/photos.json needs p
 assert(Array.isArray(videos) && videos.length >= 1, "content/videos.json needs video entries");
 assert(Array.isArray(services) && services.length >= 1, "content/services.json needs service entries");
 assert(podcast.name === "Be Ye Transformed", "Podcast name should be Be Ye Transformed");
+assert(Array.isArray(podcastSnapshot) && podcastSnapshot.length > 0, "Podcast snapshot needs feed episodes");
+
+const episodeSlugs = new Set();
+for (const episode of podcastSnapshot) {
+  assert(/^[a-z0-9-]+$/.test(episode.slug), `Invalid episode slug: ${episode.slug}`);
+  assert(!episodeSlugs.has(episode.slug), `Duplicate episode slug: ${episode.slug}`);
+  episodeSlugs.add(episode.slug);
+  assert(episode.guid && episode.title && episode.description && episode.showNotes, `Episode lacks feed content: ${episode.slug}`);
+  assert(!Number.isNaN(Date.parse(episode.publishedAt)), `Episode has invalid publication time: ${episode.slug}`);
+  assert(episode.audioUrl.startsWith("https://"), `Episode lacks a secure audio URL: ${episode.slug}`);
+}
 
 const slugs = new Set();
 for (const book of books) {

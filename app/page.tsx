@@ -1,10 +1,19 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { BookCard } from "@/components/BookCard";
 import { ButtonLink } from "@/components/ButtonLink";
 import { SectionHeader } from "@/components/SectionHeader";
-import { books, getFeaturedBook, getFeaturedPhotos, music, podcast, services, site } from "@/lib/content";
+import { NewsletterSignup } from "@/components/NewsletterSignup";
+import { PodcastEpisodeCard } from "@/components/PodcastEpisodeCard";
+import { absoluteUrl, books, getFeaturedBook, getFeaturedPhotos, music, podcast, services, site, teachingVideos } from "@/lib/content";
 import { getPodcastEpisodes } from "@/lib/podcast-rss";
+
+export const revalidate = 3600;
+export const metadata: Metadata = {
+  alternates: { canonical: absoluteUrl() },
+  openGraph: { title: `${site.brandName} | ${site.ownerName}`, description: site.seoDescription, url: absoluteUrl(), images: [site.heroImage] }
+};
 
 export default async function HomePage() {
   const featuredBook = getFeaturedBook();
@@ -16,20 +25,20 @@ export default async function HomePage() {
     <>
       <section className="relative overflow-hidden bg-ink text-bone">
         <div className="absolute inset-0">
-          <Image alt={`${site.brandName} visual atmosphere`} className="object-cover opacity-42 mix-blend-screen" fill priority sizes="100vw" src={site.heroImage} />
+          <Image alt="" className="object-cover opacity-42 mix-blend-screen" fill priority sizes="100vw" src={site.heroImage} />
           <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/86 to-ink/42" />
         </div>
-        <div className="content-wrap relative grid min-h-[82vh] items-end px-5 pb-16 pt-24 md:px-8 lg:grid-cols-[1.1fr_0.9fr]">
+        <div className="content-wrap relative grid home-hero-inner items-end px-5 pb-16 pt-24 md:px-8">
           <div className="max-w-4xl">
-            <p className="eyebrow text-bronze">{site.brandName}</p>
-            <p className="mt-5 text-bone/72">{site.ownerName} / Writer, podcaster, photographer, songwriter, music producer, teacher, speaker</p>
-            <h1 className="mt-6 font-serif text-5xl leading-[1.02] md:text-7xl lg:text-8xl">{site.tagline}</h1>
+            <p className="eyebrow text-bronze">The creative home of {site.ownerName}</p>
+            <h1 className="mt-6 font-serif text-5xl leading-[1.02] md:text-7xl lg:text-8xl">{site.brandName}</h1>
+            <p className="mt-5 max-w-3xl font-serif text-2xl leading-tight text-bone/90 md:text-4xl">{site.tagline}</p>
             <p className="mt-8 max-w-2xl text-lg leading-8 text-bone/78">{site.intro}</p>
             <div className="mt-10 flex flex-wrap gap-3">
               <ButtonLink href="/books" variant="secondary">Explore Books</ButtonLink>
               <ButtonLink href="/podcast" variant="secondary">Listen to Podcast</ButtonLink>
               <ButtonLink href="/music-by-saul" variant="secondary">Music by Saul</ButtonLink>
-              <ButtonLink href="/teaching-events">Book Saul</ButtonLink>
+              <ButtonLink href="/teaching-events">Invite Saul</ButtonLink>
             </div>
           </div>
         </div>
@@ -60,21 +69,19 @@ export default async function HomePage() {
           <div>
             <SectionHeader eyebrow="Podcast" title={podcast.name} description={podcast.description} />
             <div className="mt-8 flex flex-wrap gap-3">
-              <ButtonLink href={podcast.url}>Listen to {podcast.name}</ButtonLink>
+              <ButtonLink href="/podcast">Explore {podcast.name}</ButtonLink>
               <ButtonLink href="/podcast" variant="secondary">View Episodes</ButtonLink>
             </div>
           </div>
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="episode-grid">
             {podcastEpisodes.slice(0, 3).map((episode) => (
-              <a className="border border-ink/10 bg-bone p-5 shadow-soft transition hover:-translate-y-1 hover:border-bronze" href={episode.url} key={episode.title} rel="noreferrer" target="_blank">
-                <p className="eyebrow">{episode.date}</p>
-                <h3 className="mt-3 font-serif text-2xl text-ink">{episode.title}</h3>
-                <p className="mt-4 text-sm leading-7 text-ink/68">{episode.description}</p>
-              </a>
+              <PodcastEpisodeCard episode={episode} key={episode.guid} />
             ))}
           </div>
         </div>
       </section>
+
+      {teachingVideos[0] ? <section className="section-pad bg-bone"><div className="content-wrap home-feature"><div><p className="eyebrow">Teaching Videos</p><h2 className="mt-3 font-serif text-4xl leading-tight">Teaching that continues the conversation.</h2><p className="mt-5 max-w-2xl leading-8 text-ink/72">Watch Saul teach and explore the ideas behind his books and Be Ye Transformed.</p><div className="mt-7"><ButtonLink href="/teaching-videos">Watch Teaching Videos</ButtonLink></div></div><div className="relative aspect-video overflow-hidden rounded-sm bg-ink/5"><Image alt={teachingVideos[0].title} className="object-cover" fill sizes="(min-width: 900px) 48vw, 90vw" src={teachingVideos[0].thumbnailUrl} /></div></div></section> : null}
 
       <section className="section-pad bg-ink text-bone">
         <div className="content-wrap border-b border-bone/10 pb-12">
@@ -94,7 +101,7 @@ export default async function HomePage() {
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div>
               <p className="eyebrow text-bronze">Photography</p>
-              <h2 className="mt-3 max-w-2xl font-serif text-4xl leading-tight md:text-6xl">A purchasable gallery for quiet, attentive images.</h2>
+              <h2 className="mt-3 max-w-2xl font-serif text-4xl leading-tight md:text-6xl">Photographs shaped by quiet attention.</h2>
               <p className="mt-5 max-w-2xl leading-8 text-bone/72">{site.home.photographyIntro}</p>
             </div>
             <ButtonLink href="/photography" variant="secondary">View Gallery</ButtonLink>
@@ -116,9 +123,9 @@ export default async function HomePage() {
       <section className="section-pad">
         <div className="content-wrap grid gap-10 lg:grid-cols-[0.85fr_1.15fr]">
           <div>
-            <SectionHeader eyebrow="Teaching & Events" title="Book Saul for thoughtful rooms." description={site.home.eventsIntro} />
+            <SectionHeader eyebrow="Teaching & Events" title="Invite Saul into thoughtful rooms." description={site.home.eventsIntro} />
             <div className="mt-8">
-              <ButtonLink href="/teaching-events">Book Saul</ButtonLink>
+              <ButtonLink href="/teaching-events">Send an enquiry</ButtonLink>
             </div>
           </div>
           <div className="grid gap-4 md:grid-cols-2">
@@ -132,16 +139,8 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="section-pad bg-bone">
-        <div className="content-wrap border-y border-ink/10 py-12 text-center">
-          <p className="eyebrow">Newsletter / Contact</p>
-          <h2 className="mx-auto mt-3 max-w-3xl font-serif text-4xl leading-tight md:text-6xl">{site.newsletter.headline}</h2>
-          <p className="mx-auto mt-5 max-w-2xl leading-8 text-ink/70">{site.newsletter.description}</p>
-          <div className="mt-8">
-            <ButtonLink href={site.newsletter.url}>{site.newsletter.buttonLabel}</ButtonLink>
-          </div>
-        </div>
-      </section>
+      <NewsletterSignup />
+      <section className="section-pad"><div className="content-wrap podcast-prose"><p className="eyebrow">About Saul</p><h2 className="mt-3 font-serif text-4xl">The person behind the work.</h2><p className="mt-5 leading-8 text-ink/72">{site.aboutBio}</p><div className="mt-7"><ButtonLink href="/about" variant="secondary">Meet Saul</ButtonLink></div></div></section>
     </>
   );
 }

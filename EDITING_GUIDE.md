@@ -150,7 +150,7 @@ Update:
 
 Each release supports title, release type, release date, description, cover image, Spotify URL, Apple Music URL, featured status, and order.
 
-If exact release details are not known yet, keep the neutral `Latest Release` placeholders until the real titles and links can be added. Do not fetch Spotify or Apple Music during the build.
+Use only confirmed release titles and links. Do not fetch Spotify or Apple Music during the build.
 
 Release cover art should live in:
 
@@ -172,16 +172,13 @@ Use public paths in content:
 
 ## Podcast
 
-Edit `content/podcast.json`.
+Edit `content/podcast.json` for the show name, description, Transistor URL, and cover. Episodes come from `https://feeds.transistor.fm/be-ye-transformed`, not from hand-written entries in that file. The site refreshes the feed hourly on demand and uses `content/podcast-snapshot.json` if the feed is unavailable. Run `npm run update:podcast-snapshot` to refresh the saved fallback after checking the feed. See `PODCAST_ARCHITECTURE.md`.
 
-Update:
+For a transcript not in the RSS feed, add `content/transcripts/<episode-slug>.txt` as UTF-8 plain text. Only publish a transcript that accurately represents the episode.
 
-- podcast description
-- Transistor URL
-- Apple Podcasts, Spotify, YouTube, Amazon Music, Overcast, and Pocket Casts links
-- latest episode entries
+## Newsletter
 
-The site tries to fetch podcast episodes from the Transistor RSS feed at build time. If the RSS fetch fails or times out, it uses local fallback entries from `content/podcast.json`.
+Edit `content/site.json` under `newsletter` for the visible headline, description, and button text. The form is hidden until the server has `NEWSLETTER_PROVIDER=buttondown` and `NEWSLETTER_API_KEY` configured. Never commit the key. Review `NEWSLETTER_SETUP_GUIDE.md` and the privacy policy before enabling subscriptions. Subscriber data must not be added to this repository.
 
 ## Booking and event services
 

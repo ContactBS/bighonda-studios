@@ -9,13 +9,19 @@ import { ContactForm } from "@/components/ContactForm";
 import { JsonLd } from "@/components/JsonLd";
 import { LegalNotice } from "@/components/LegalNotice";
 import { LegalPolicyPage } from "@/components/LegalPolicyPage";
+import { NewsletterSignup } from "@/components/NewsletterSignup";
 import { PhotoGallery } from "@/components/PhotoGallery";
+import { PodcastEpisodeCard } from "@/components/PodcastEpisodeCard";
+import { PodcastSeriesPage } from "@/components/PodcastSeriesPage";
 import { SectionHeader } from "@/components/SectionHeader";
 import { absoluteUrl, getBookingUrl, getContactEmail } from "@/lib/content";
 import { defaultLocale, isLocale, localeOg, localizedInternalHref, localizedPath, localizedRoutes, type Locale, ui } from "@/lib/i18n-config";
 import { acceptsDirectPayments, getLegalPolicy, getRetailerLabel, type LegalPolicyKey } from "@/lib/legal";
 import { getLocalizedBookBySlug, getLocalizedContent, getLocalizedFeaturedBook, getLocalizedFeaturedPhotos, getLocalizedRecentMusicReleases } from "@/lib/localized-content";
 import type { MusicRelease, TeachingVideo } from "@/lib/types";
+import { getPodcastEpisodes, PODCAST_RSS_URL } from "@/lib/podcast-rss";
+
+export const revalidate = 3600;
 
 type LocalizedPageProps = {
   params: Promise<{
@@ -63,6 +69,7 @@ export async function generateMetadata({ params }: LocalizedPageProps): Promise<
       openGraph: {
         title: book.title,
         description: book.description,
+        url: absoluteUrl(localizedPath(path, locale)),
         images: [book.coverImage],
         locale: localeOg[locale],
         type: "book"
@@ -79,6 +86,7 @@ export async function generateMetadata({ params }: LocalizedPageProps): Promise<
       openGraph: {
         title: policy.title,
         description: policy.description,
+        url: absoluteUrl(localizedPath(path, locale)),
         images: [content.site.heroImage],
         locale: localeOg[locale],
         type: "website"
@@ -128,10 +136,11 @@ export async function generateMetadata({ params }: LocalizedPageProps): Promise<
   const metadata = metadataByRoute[path] ?? metadataByRoute["/"];
   return {
     ...metadata,
-    alternates,
+    alternates: path === "/podcast" ? { ...alternates, types: { "application/rss+xml": [{ url: PODCAST_RSS_URL, title: content.podcast.name }] } } : alternates,
     openGraph: {
       title: String(metadata.title ?? content.site.brandName),
       description: metadata.description ?? content.site.seoDescription,
+      url: absoluteUrl(localizedPath(path, locale)),
       images: [content.site.heroImage],
       locale: localeOg[locale],
       type: "website"
@@ -149,7 +158,7 @@ export default async function LocalizedPage({ params }: LocalizedPageProps) {
   if (slug.length === 1 && slug[0] === "about") return <AboutPage locale={locale} />;
   if (slug.length === 1 && slug[0] === "books") return <BooksPage locale={locale} />;
   if (slug.length === 2 && slug[0] === "books") return <BookDetailPage locale={locale} slug={slug[1]} />;
-  if (slug.length === 1 && slug[0] === "podcast") return <PodcastPage locale={locale} />;
+  if (slug.length === 1 && slug[0] === "podcast") return <PodcastSeriesPage locale={locale} />;
   if (slug.length === 1 && slug[0] === "photography") return <PhotographyPage locale={locale} />;
   if (slug.length === 1 && slug[0] === "teaching-events") return <TeachingEventsPage locale={locale} />;
   if (slug.length === 1 && slug[0] === "teaching-videos") return <TeachingVideosPage locale={locale} />;
@@ -171,11 +180,12 @@ function isLegalRoute(path: string): boolean {
   return isLegalKey(path.replace(/^\//, ""));
 }
 
-function HomePage({ locale }: { locale: Locale }) {
+async function HomePage({ locale }: { locale: Locale }) {
   const content = getLocalizedContent(locale);
   const featuredBook = getLocalizedFeaturedBook(locale);
   const secondaryBook = content.books.find((book) => book.slug === "dear-son-welcome-to-life");
   const featuredPhotos = getLocalizedFeaturedPhotos(locale, 3);
+  const episodes = await getPodcastEpisodes();
   const labels = ui[locale];
 
   return (
@@ -226,18 +236,12 @@ function HomePage({ locale }: { locale: Locale }) {
           <div>
             <SectionHeader eyebrow={labels.common.podcast} title={content.podcast.name} description={content.podcast.description} />
             <div className="mt-8 flex flex-wrap gap-3">
-              <ButtonLink href={content.podcast.url} locale={locale}>{labels.buttons.listenPodcast}</ButtonLink>
+              <ButtonLink href="/podcast" locale={locale}>{labels.buttons.listenPodcast}</ButtonLink>
               <ButtonLink href="/podcast" locale={locale} variant="secondary">{labels.buttons.viewEpisodes}</ButtonLink>
             </div>
           </div>
-          <div className="grid gap-4 md:grid-cols-3">
-            {content.podcast.episodes.slice(0, 3).map((episode) => (
-              <a className="border border-ink/10 bg-bone p-5 shadow-soft transition hover:-translate-y-1 hover:border-bronze" href={episode.url} key={episode.title} rel="noreferrer" target="_blank">
-                <p className="eyebrow">{episode.date}</p>
-                <h3 className="mt-3 font-serif text-2xl text-ink">{episode.title}</h3>
-                <p className="mt-4 text-sm leading-7 text-ink/68">{episode.description}</p>
-              </a>
-            ))}
+          <div className="episode-grid">
+            {episodes.slice(0, 3).map((episode) => <PodcastEpisodeCard episode={episode} key={episode.guid} locale={locale} />)}
           </div>
         </div>
       </section>
@@ -298,16 +302,7 @@ function HomePage({ locale }: { locale: Locale }) {
         </div>
       </section>
 
-      <section className="section-pad bg-bone">
-        <div className="content-wrap border-y border-ink/10 py-12 text-center">
-          <p className="eyebrow">{labels.common.newsletter}</p>
-          <h2 className="mx-auto mt-3 max-w-3xl font-serif text-4xl leading-tight md:text-6xl">{content.site.newsletter.headline}</h2>
-          <p className="mx-auto mt-5 max-w-2xl leading-8 text-ink/70">{content.site.newsletter.description}</p>
-          <div className="mt-8">
-            <ButtonLink href={content.site.newsletter.url} locale={locale}>{content.site.newsletter.buttonLabel}</ButtonLink>
-          </div>
-        </div>
-      </section>
+      <NewsletterSignup locale={locale} />
     </>
   );
 }
@@ -324,7 +319,7 @@ function AboutPage({ locale }: { locale: Locale }) {
             <Image alt={`Portrait of ${site.ownerName}`} className="object-cover" fill priority sizes="(min-width: 1024px) 42vw, 90vw" src={site.portraitImage} unoptimized />
           </div>
           <div>
-            <SectionHeader eyebrow={labels.nav.about} title={site.ownerName} description={site.aboutBio} />
+            <SectionHeader eyebrow={labels.nav.about} headingLevel={1} title={site.ownerName} description={site.aboutBio} />
             <p className="mt-8 border-l-4 border-bronze pl-5 text-xl leading-9 text-ink/75">{site.mission}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <ButtonLink href="/contact" locale={locale}>{labels.buttons.contactSaul}</ButtonLink>
@@ -359,7 +354,7 @@ function BooksPage({ locale }: { locale: Locale }) {
   return (
     <section className="section-pad">
       <div className="content-wrap">
-        <SectionHeader eyebrow={labels.nav.books} title={labels.pages.booksTitle} description={labels.pages.booksDescription} />
+        <SectionHeader eyebrow={labels.nav.books} headingLevel={1} title={labels.pages.booksTitle} description={labels.pages.booksDescription} />
         <div className="mt-12 grid gap-7">
           {published.map((book) => (
             <BookCard book={book} featured={book.featured} key={book.slug} locale={locale} />
@@ -391,15 +386,10 @@ function BookDetailPage({ locale, slug }: { locale: Locale; slug: string }) {
       "@type": "Person",
       name: book.author
     },
-    datePublished: book.year,
+    ...(book.year !== "TBD" ? { datePublished: book.year } : {}),
     image: absoluteUrl(book.coverImage),
     description: book.description,
-    url: absoluteUrl(localizedInternalHref(`/books/${book.slug}`, locale)),
-    offers: book.purchaseLinks.map((link) => ({
-      "@type": "Offer",
-      url: link.url,
-      availability: "https://schema.org/InStock"
-    }))
+    url: absoluteUrl(localizedInternalHref(`/books/${book.slug}`, locale))
   };
 
   return (
@@ -460,67 +450,6 @@ function BookDetailPage({ locale, slug }: { locale: Locale; slug: string }) {
   );
 }
 
-function PodcastPage({ locale }: { locale: Locale }) {
-  const { podcast } = getLocalizedContent(locale);
-  const labels = ui[locale];
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "PodcastSeries",
-    name: podcast.name,
-    url: podcast.url,
-    description: podcast.description,
-    image: absoluteUrl(podcast.coverImage)
-  };
-
-  return (
-    <>
-      <JsonLd data={jsonLd} />
-      <section className="section-pad">
-        <div className="content-wrap grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-          <div className="relative aspect-square overflow-hidden rounded-sm bg-ink/5 shadow-soft">
-            <Image alt={`${podcast.name} podcast cover`} className="object-cover" fill priority sizes="(min-width: 1024px) 42vw, 90vw" src={podcast.coverImage} />
-          </div>
-          <div>
-            <SectionHeader eyebrow={labels.nav.podcast} title={podcast.name} description={podcast.description} />
-            <div className="mt-8 flex flex-wrap gap-3">
-              <ButtonLink href={podcast.url} locale={locale}>{labels.buttons.listenPodcast}</ButtonLink>
-              <ButtonLink href="/teaching-events" locale={locale} variant="secondary">{labels.buttons.inviteTeach}</ButtonLink>
-            </div>
-            <div className="mt-10 flex flex-wrap gap-3">
-              {podcast.listenLinks.map((link) => (
-                <ButtonLink href={link.url} key={link.label} locale={locale} variant="ghost">
-                  {link.label}
-                </ButtonLink>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-      <section className="section-pad bg-bone">
-        <div className="content-wrap">
-          <SectionHeader eyebrow={labels.common.latestEpisodes} title={labels.pages.podcastEpisodesTitle} description={labels.pages.podcastEpisodesDescription} />
-          <div className="mt-10 grid gap-5 md:grid-cols-3">
-            {podcast.episodes.map((episode) => (
-              <a className="border border-ink/10 bg-paper p-6 shadow-soft transition hover:-translate-y-1 hover:border-bronze" href={episode.url} key={episode.title} rel="noreferrer" target="_blank">
-                <p className="eyebrow">{episode.date}</p>
-                <h2 className="mt-3 font-serif text-3xl text-ink">{episode.title}</h2>
-                <p className="mt-4 leading-7 text-ink/68">{episode.description}</p>
-              </a>
-            ))}
-          </div>
-        </div>
-      </section>
-      <section className="section-pad">
-        <div className="content-wrap grid gap-6 border-y border-ink/10 py-12 md:grid-cols-3">
-          <ButtonLink href="/teaching-events" locale={locale}>{labels.buttons.bookSermon}</ButtonLink>
-          <ButtonLink href="/contact" locale={locale} variant="secondary">{labels.buttons.suggestTopic}</ButtonLink>
-          <ButtonLink href={podcast.url} locale={locale} variant="secondary">{labels.buttons.openTransistor}</ButtonLink>
-        </div>
-      </section>
-    </>
-  );
-}
-
 function PhotographyPage({ locale }: { locale: Locale }) {
   const { photos } = getLocalizedContent(locale);
   const labels = ui[locale];
@@ -528,7 +457,7 @@ function PhotographyPage({ locale }: { locale: Locale }) {
   return (
     <section className="section-pad">
       <div className="content-wrap">
-        <SectionHeader eyebrow={labels.nav.photography} title={labels.pages.photographyTitle} description={labels.pages.photographyDescription} />
+        <SectionHeader eyebrow={labels.nav.photography} headingLevel={1} title={labels.pages.photographyTitle} description={labels.pages.photographyDescription} />
         <div className="mt-6">
           <LegalNotice locale={locale} />
         </div>
@@ -551,7 +480,7 @@ function TeachingEventsPage({ locale }: { locale: Locale }) {
       <section className="section-pad">
         <div className="content-wrap grid gap-10 lg:grid-cols-[0.9fr_1.1fr]">
           <div>
-            <SectionHeader eyebrow={labels.nav.events} title={labels.pages.teachingEventsTitle} description={labels.pages.teachingEventsDescription} />
+            <SectionHeader eyebrow={labels.nav.events} headingLevel={1} title={labels.pages.teachingEventsTitle} description={labels.pages.teachingEventsDescription} />
             <div className="mt-6">
               <LegalNotice locale={locale} />
             </div>
@@ -620,7 +549,7 @@ function TeachingVideosPage({ locale }: { locale: Locale }) {
   return (
     <section className="section-pad">
       <div className="content-wrap">
-        <SectionHeader eyebrow={labels.nav.videos} title={labels.pages.teachingVideosTitle} description={labels.pages.teachingVideosDescription} />
+        <SectionHeader eyebrow={labels.nav.videos} headingLevel={1} title={labels.pages.teachingVideosTitle} description={labels.pages.teachingVideosDescription} />
         <div className="mt-10 grid gap-7">
           {[...featuredVideos, ...otherVideos].map((video) => (
             <TeachingVideoCard key={video.slug} locale={locale} video={video} />
@@ -766,7 +695,7 @@ function ContactPage({ locale }: { locale: Locale }) {
     <section className="section-pad">
       <div className="content-wrap grid gap-10 lg:grid-cols-[0.85fr_1.15fr]">
         <div>
-          <SectionHeader eyebrow={labels.nav.contact} title={labels.pages.contactTitle} description={labels.pages.contactDescription} />
+          <SectionHeader eyebrow={labels.nav.contact} headingLevel={1} title={labels.pages.contactTitle} description={labels.pages.contactDescription} />
           <div className="mt-6">
             <LegalNotice locale={locale} />
           </div>

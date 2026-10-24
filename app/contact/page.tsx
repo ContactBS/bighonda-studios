@@ -3,12 +3,13 @@ import { ButtonLink } from "@/components/ButtonLink";
 import { ContactForm } from "@/components/ContactForm";
 import { LegalNotice } from "@/components/LegalNotice";
 import { SectionHeader } from "@/components/SectionHeader";
-import { books, getBookingUrl, getContactEmail, podcast, site } from "@/lib/content";
+import { absoluteUrl, books, getBookingUrl, getContactEmail, podcast, site } from "@/lib/content";
 import { acceptsDirectPayments } from "@/lib/legal";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Contact Bighonda Studios for booking, books, podcast conversations, photography prints, licensing, and general inquiries."
+  description: "Contact Bighonda Studios for booking, books, podcast conversations, photography prints, licensing, and general inquiries.",
+  alternates: { canonical: absoluteUrl("/contact") }
 };
 
 export default function ContactPage() {
@@ -21,6 +22,7 @@ export default function ContactPage() {
         <div>
           <SectionHeader
             eyebrow="Contact"
+            headingLevel={1}
             title="For books, sermons, interviews, photos, and thoughtful gatherings."
             description="Send a general note, request a booking, inquire about photography prints or licensing, or invite Saul into a conversation."
           />
