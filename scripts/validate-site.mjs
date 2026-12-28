@@ -111,10 +111,12 @@ for (const release of music.releases) {
 for (const video of videos) {
   assert(video.slug && video.title && video.videoUrl, `Video is missing required fields: ${video.slug || video.title}`);
   assert(!forbiddenImagePathPattern.test(video.videoUrl), `Video uses a local or unsafe path: ${video.videoUrl}`);
-  if (video.videoUrl.startsWith("/")) {
-    assert(video.videoUrl.startsWith("/videos/") || video.videoUrl.startsWith("/uploads/videos/"), `Local video must use /videos or /uploads/videos path: ${video.videoUrl}`);
-    assert(existsSync(join(root, "public", video.videoUrl.replace(/^\//, ""))), `Missing local video: ${video.videoUrl}`);
+  const activeVideoUrl = video.externalVideoUrl || video.videoUrl;
+  if (activeVideoUrl.startsWith("/")) {
+    assert(activeVideoUrl.startsWith("/videos/") || activeVideoUrl.startsWith("/uploads/videos/"), `Local video must use /videos or /uploads/videos path: ${activeVideoUrl}`);
+    assert(existsSync(join(root, "public", activeVideoUrl.replace(/^\//, ""))), `Missing local video: ${activeVideoUrl}`);
   }
+  else assert(activeVideoUrl.startsWith("https://"), `External video must use HTTPS: ${activeVideoUrl}`);
   if (video.thumbnailUrl) {
     assert(!forbiddenImagePathPattern.test(video.thumbnailUrl), `Video thumbnail uses a local or unsafe path: ${video.thumbnailUrl}`);
     assert(video.thumbnailUrl.startsWith("/images/") || video.thumbnailUrl.startsWith("/uploads/"), `Video thumbnail must use a public image path: ${video.thumbnailUrl}`);

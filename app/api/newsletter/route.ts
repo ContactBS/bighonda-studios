@@ -11,12 +11,26 @@ export async function POST(request: Request) {
 
   let payload: { email?: unknown; consent?: unknown; website?: unknown };
   try {
-    const body = await request.text();
-    if (body.length > 2048) return NextResponse.json({ error: "Request too large." }, { status: 413 });
+    const reader = request.body?.getReader();
+    if (!reader) return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+    const chunks: Uint8Array[] = [];
+    let bytes = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      bytes += value.byteLength;
+      if (bytes > 2048) {
+        await reader.cancel();
+        return NextResponse.json({ error: "Request too large." }, { status: 413 });
+      }
+      chunks.push(value);
+    }
+    const body = new TextDecoder("utf-8", { fatal: true }).decode(Buffer.concat(chunks));
     payload = JSON.parse(body);
   } catch {
     return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   }
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   if (payload.website) return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   if (payload.consent !== true) return NextResponse.json({ error: "Please confirm email consent." }, { status: 400 });
   const email = typeof payload.email === "string" ? payload.email.trim() : "";

@@ -4,7 +4,8 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { XMLParser } from "fast-xml-parser";
-import { convert } from "html-to-text";
+import { plainText } from "@/lib/podcast/plain-text.mjs";
+import { readLimitedText } from "@/lib/podcast/read-limited-text.mjs";
 import snapshot from "@/content/podcast-snapshot.json";
 import type { Episode } from "@/lib/types";
 
@@ -12,6 +13,7 @@ export const PODCAST_RSS_URL = "https://feeds.transistor.fm/be-ye-transformed";
 const timeoutMs = 7000;
 const maxFeedBytes = 2_000_000;
 const parser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: "@_", cdataPropName: "#cdata", trimValues: true, parseTagValue: false });
+let lastSuccessfulEpisodes: Episode[] | undefined;
 
 type XmlNode = Record<string, unknown>;
 
@@ -39,14 +41,27 @@ function safeHttpUrl(value: string): string {
   }
 }
 
-function plainText(html: string): string {
-  return convert(html, {
-    wordwrap: false,
-    selectors: [
-      { selector: "a", options: { hideLinkHrefIfSameAsText: true } },
-      { selector: "img", format: "skip" }
-    ]
-  }).replace(/\n{3,}/g, "\n\n").trim();
+function safeArtworkUrl(value: string): string {
+  const safe = safeHttpUrl(value);
+  if (!safe) return "";
+  const url = new URL(safe);
+  return url.protocol === "https:" && url.hostname === "img.transistorcdn.com" ? safe : "";
+}
+
+function safeAudioUrl(value: string): string {
+  const safe = safeHttpUrl(value);
+  if (!safe) return "";
+  const url = new URL(safe);
+  return url.protocol === "https:" && url.hostname === "media.transistor.fm" ? safe : "";
+}
+
+function safeTranscriptUrl(value: string): string {
+  const safe = safeHttpUrl(value);
+  if (!safe) return "";
+  const url = new URL(safe);
+  const extraHosts = (process.env.PODCAST_TRANSCRIPT_HOSTS || "").split(",").map((host) => host.trim().toLowerCase()).filter(Boolean);
+  const allowedHosts = ["media.transistor.fm", "img.transistorcdn.com", ...extraHosts];
+  return url.protocol === "https:" && allowedHosts.includes(url.hostname) ? safe : "";
 }
 
 function slugFrom(title: string, guid: string): string {
@@ -70,10 +85,10 @@ export function parsePodcastFeed(xml: string): Episode[] {
     const publishedAt = Number.isNaN(published.getTime()) ? "" : published.toISOString();
     const date = publishedAt ? new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Stockholm", year: "numeric", month: "2-digit", day: "2-digit" }).format(published) : "";
     const rawTranscript = node(list(item["podcast:transcript"])[0]);
-    const transcriptUrl = safeHttpUrl(text(rawTranscript["@_url"]));
+    const transcriptUrl = safeTranscriptUrl(text(rawTranscript["@_url"]));
     const keywords = text(item["itunes:keywords"]).split(",").map((term) => term.trim()).filter(Boolean);
     const categories = list(item.category).map(text).filter(Boolean);
-    const artwork = safeHttpUrl(text(node(item["itunes:image"])["@_href"]));
+    const artwork = safeArtworkUrl(text(node(item["itunes:image"])["@_href"]));
     const enclosure = node(item.enclosure);
 
     return [{
@@ -85,7 +100,7 @@ export function parsePodcastFeed(xml: string): Episode[] {
       description: showNotes.split(/\n\s*\n/)[0] || title,
       showNotes,
       url: safeHttpUrl(text(item.link)),
-      audioUrl: safeHttpUrl(text(enclosure["@_url"])),
+      audioUrl: safeAudioUrl(text(enclosure["@_url"])),
       artwork,
       author: text(item["itunes:author"] || item.author),
       duration: text(item["itunes:duration"]),
@@ -103,13 +118,13 @@ async function fetchFeed(): Promise<Episode[]> {
   const response = await fetch(PODCAST_RSS_URL, {
     headers: { Accept: "application/rss+xml, application/xml, text/xml" },
     next: { revalidate: 3600 },
-    signal: AbortSignal.timeout(timeoutMs)
+    signal: AbortSignal.timeout(timeoutMs),
+    redirect: "error"
   });
   if (!response.ok) throw new Error(`RSS returned ${response.status}`);
   const length = Number(response.headers.get("content-length") || 0);
   if (length > maxFeedBytes) throw new Error("RSS response too large");
-  const xml = await response.text();
-  if (xml.length > maxFeedBytes) throw new Error("RSS response too large");
+  const xml = await readLimitedText(response, maxFeedBytes);
   const episodes = parsePodcastFeed(xml);
   if (!episodes.length) throw new Error("RSS response contained no episodes");
   return episodes;
@@ -117,10 +132,11 @@ async function fetchFeed(): Promise<Episode[]> {
 
 export async function getPodcastEpisodes(): Promise<Episode[]> {
   try {
-    return await fetchFeed();
+    lastSuccessfulEpisodes = await fetchFeed();
+    return lastSuccessfulEpisodes;
   } catch (error) {
     if (process.env.DEBUG_PODCAST_RSS === "1") console.warn("Podcast RSS unavailable; using saved episodes.", error);
-    return snapshot as Episode[];
+    return lastSuccessfulEpisodes ?? snapshot as Episode[];
   }
 }
 
@@ -139,10 +155,11 @@ export async function getEpisodeTranscript(episode: Episode): Promise<string> {
   if (!episode.transcriptUrl) return "";
 
   try {
-    const response = await fetch(episode.transcriptUrl, { next: { revalidate: 3600 }, signal: AbortSignal.timeout(timeoutMs) });
+    const transcriptUrl = safeTranscriptUrl(episode.transcriptUrl);
+    if (!transcriptUrl) return "";
+    const response = await fetch(transcriptUrl, { next: { revalidate: 3600 }, signal: AbortSignal.timeout(timeoutMs), redirect: "error" });
     if (!response.ok || Number(response.headers.get("content-length") || 0) > 1_000_000) return "";
-    const body = await response.text();
-    if (body.length > 1_000_000) return "";
+    const body = await readLimitedText(response, 1_000_000);
     if (episode.transcriptType.includes("json")) {
       const data = JSON.parse(body);
       return Array.isArray(data) ? data.map((entry) => text(node(entry).text)).filter(Boolean).join("\n\n") : "";

@@ -11,9 +11,12 @@ type ConsentEmbedProps = {
   className?: string;
   allow?: string;
   locale?: Locale;
+  kind?: "iframe" | "video";
+  mimeType?: string;
+  poster?: string;
 };
 
-export function ConsentEmbed({ allow, className = "h-full w-full", locale = defaultLocale, src, title }: ConsentEmbedProps) {
+export function ConsentEmbed({ allow, className = "h-full w-full", kind = "iframe", locale = defaultLocale, mimeType, poster, src, title }: ConsentEmbedProps) {
   const [canLoad, setCanLoad] = useState(false);
   const [activeLocale, setActiveLocale] = useState<Locale>(locale);
 
@@ -31,6 +34,7 @@ export function ConsentEmbed({ allow, className = "h-full w-full", locale = defa
   }, []);
 
   if (canLoad) {
+    if (kind === "video") return <video aria-label={title} className={className} controls poster={poster} preload="metadata"><source src={src} type={mimeType} /></video>;
     return <iframe allow={allow} allowFullScreen className={className} loading="lazy" src={src} title={title} />;
   }
 

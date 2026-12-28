@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { defaultLocale, getLocaleFromPathname, type Locale } from "@/lib/i18n-config";
 import { getCookieConsentLabels } from "@/lib/legal";
 
@@ -20,6 +21,7 @@ const storageKey = "bighonda-cookie-consent";
 const eventName = "bighonda-cookie-settings";
 const consentVersion = 1;
 const retentionMs = 180 * 24 * 60 * 60 * 1000;
+let memoryConsent: CookieConsentValue | null = null;
 
 function makeConsent(embeddedMedia: boolean): CookieConsentValue {
   return {
@@ -38,12 +40,11 @@ function normalizeConsent(value: unknown): CookieConsentValue | null {
   const candidate = value as Partial<CookieConsentValue> & { media?: boolean };
   const updatedAt = typeof candidate.updatedAt === "string" ? candidate.updatedAt : "";
   const updatedTime = updatedAt ? new Date(updatedAt).getTime() : 0;
-  if (!Number.isFinite(updatedTime) || Date.now() - updatedTime > retentionMs) return null;
+  if (candidate.version !== consentVersion || !Number.isFinite(updatedTime) || updatedTime > Date.now() + 300_000 || Date.now() - updatedTime > retentionMs) return null;
 
   const embeddedMedia = typeof candidate.media === "boolean" ? candidate.media : Boolean(candidate.categories?.embeddedMedia);
   return {
     ...makeConsent(embeddedMedia),
-    version: typeof candidate.version === "number" ? candidate.version : consentVersion,
     updatedAt
   };
 }
@@ -51,14 +52,19 @@ function normalizeConsent(value: unknown): CookieConsentValue | null {
 function readConsent(): CookieConsentValue | null {
   try {
     const value = window.localStorage.getItem(storageKey);
-    return value ? normalizeConsent(JSON.parse(value)) : null;
+    return value ? normalizeConsent(JSON.parse(value)) : memoryConsent;
   } catch {
-    return null;
+    return memoryConsent;
   }
 }
 
 function writeConsent(value: CookieConsentValue) {
-  window.localStorage.setItem(storageKey, JSON.stringify(value));
+  memoryConsent = value;
+  try {
+    window.localStorage.setItem(storageKey, JSON.stringify(value));
+  } catch {
+    // Keep the choice for this page session when browser storage is unavailable.
+  }
   window.dispatchEvent(new CustomEvent("bighonda-cookie-consent-changed", { detail: value }));
 }
 
@@ -82,6 +88,7 @@ export function CookieSettingsButton({ locale = defaultLocale }: { locale?: Loca
 }
 
 export function CookieConsent() {
+  const pathname = usePathname();
   const [mounted, setMounted] = useState(false);
   const [open, setOpen] = useState(false);
   const [manage, setManage] = useState(false);
@@ -113,6 +120,8 @@ export function CookieConsent() {
     window.addEventListener(eventName, handleOpen);
     return () => window.removeEventListener(eventName, handleOpen);
   }, []);
+
+  useEffect(() => setLocale(getLocaleFromPathname(pathname)), [pathname]);
 
   useEffect(() => {
     if (!open) {

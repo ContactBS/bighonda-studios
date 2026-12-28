@@ -20,7 +20,7 @@ export async function PodcastSeriesPage({ locale = "en" }: { locale?: Locale }) 
     "@id": `${absoluteUrl("/podcast")}#series`,
     name: podcast.name,
     url: absoluteUrl(path),
-    description: podcast.description,
+    description: localizedPodcast.description,
     image: absoluteUrl(podcast.coverImage),
     author: { "@type": "Person", name: site.ownerName, url: absoluteUrl("/about") },
     publisher: { "@type": "Organization", name: site.brandName, url: absoluteUrl() },

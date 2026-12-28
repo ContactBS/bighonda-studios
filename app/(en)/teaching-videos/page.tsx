@@ -65,6 +65,10 @@ function VideoEmbed({ video }: { video: TeachingVideo }) {
 
   const videoType = getVideoType(video.videoUrl);
 
+  if (/^https:\/\//.test(video.videoUrl)) {
+    return <ConsentEmbed className="aspect-video w-full bg-ink" kind="video" mimeType={videoType} poster={video.thumbnailUrl || undefined} src={video.videoUrl} title={video.title} />;
+  }
+
   return (
     <div className="overflow-hidden rounded-sm bg-ink shadow-soft">
       <video className="aspect-video w-full bg-ink" controls poster={video.thumbnailUrl || undefined} preload="metadata">
@@ -97,10 +101,9 @@ function getEmbedUrl(videoUrl: string) {
 }
 
 function getYouTubeId(url: URL) {
-  if (url.hostname === "youtu.be") return url.pathname.split("/").filter(Boolean)[0] || "";
-  if (url.pathname.startsWith("/shorts/")) return url.pathname.split("/").filter(Boolean)[1] || "";
-  if (url.pathname.startsWith("/embed/")) return url.pathname.split("/").filter(Boolean)[1] || "";
-  return url.searchParams.get("v") || "";
+  const id = url.hostname === "youtu.be" ? url.pathname.split("/").filter(Boolean)[0] :
+    url.pathname.startsWith("/shorts/") || url.pathname.startsWith("/embed/") ? url.pathname.split("/").filter(Boolean)[1] : url.searchParams.get("v");
+  return id && /^[a-zA-Z0-9_-]{11}$/.test(id) ? id : "";
 }
 
 function getVideoType(videoUrl: string) {

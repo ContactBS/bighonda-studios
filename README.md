@@ -1,18 +1,18 @@
 # Bighonda Studios
 
-Production-ready portfolio website for Saul Loubassa Bighonda, built with Next.js App Router, TypeScript, Tailwind CSS, and editable JSON content files.
+Portfolio website for Saul Loubassa Bighonda, built with Next.js App Router, TypeScript, and editable JSON content files.
 
 ## What is included
 
 - Homepage for Bighonda Studios
 - Books page and dynamic book detail pages
 - Podcast page for Be Ye Transformed
-- Purchasable photography gallery with filters and detail modal
-- Teaching & Events page with booking form
+- Photography gallery with filters, detail modal, and non-binding print enquiries
+- Teaching & Events page with a non-binding email enquiry form
 - About and Contact pages
 - SEO metadata, Open Graph, sitemap, robots.txt, and JSON-LD
-- Placeholder images in `public/images`
-- Optional Decap CMS files in `public/admin`
+- Local images in `public/images`
+- Disabled Decap CMS scaffold in `public/admin`
 
 ## Run locally
 
@@ -27,6 +27,7 @@ Open `http://localhost:3000`.
 
 ```bash
 npm run lint
+npm test
 npm run build
 ```
 

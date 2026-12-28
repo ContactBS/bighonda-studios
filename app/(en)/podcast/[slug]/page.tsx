@@ -126,7 +126,7 @@ export default async function PodcastEpisodePage({ params }: Props) {
           </div>
           <aside>
             <div className="relative aspect-square overflow-hidden rounded-sm bg-ink/5">
-              <Image alt={`${episode.title} artwork`} className="object-cover" fill sizes="(min-width: 900px) 320px, 80vw" src={image} unoptimized={image.startsWith("http")} />
+              <Image alt={`${episode.title} artwork`} className="object-cover" fill sizes="(min-width: 900px) 320px, 80vw" src={image} />
             </div>
             <p className="mt-5 text-sm leading-7 text-ink/68">{podcast.name}, a teaching podcast by <Link className="text-clay underline" href="/about">{site.ownerName}</Link>.</p>
             <a className="mt-5 inline-block text-sm font-semibold text-clay" href="https://feeds.transistor.fm/be-ye-transformed">{labels.rss}</a>

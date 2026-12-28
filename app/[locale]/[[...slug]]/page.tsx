@@ -109,7 +109,7 @@ export async function generateMetadata({ params }: LocalizedPageProps): Promise<
     },
     "/podcast": {
       title: labels.nav.podcast,
-      description: content.podcast.description
+      description: content.podcast.seoDescription
     },
     "/photography": {
       title: labels.nav.photography,
@@ -308,7 +308,7 @@ async function HomePage({ locale }: { locale: Locale }) {
 }
 
 function AboutPage({ locale }: { locale: Locale }) {
-  const { site } = getLocalizedContent(locale);
+  const { site, podcast } = getLocalizedContent(locale);
   const labels = ui[locale];
 
   return (
@@ -316,7 +316,7 @@ function AboutPage({ locale }: { locale: Locale }) {
       <section className="section-pad">
         <div className="content-wrap grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
           <div className="relative aspect-[4/5] overflow-hidden rounded-sm bg-ink/5 shadow-soft">
-            <Image alt={`Portrait of ${site.ownerName}`} className="object-cover" fill priority sizes="(min-width: 1024px) 42vw, 90vw" src={site.portraitImage} unoptimized />
+            <Image alt={`Portrait of ${site.ownerName}`} className="object-cover" fill priority sizes="(min-width: 1024px) 42vw, 90vw" src={site.portraitImage} />
           </div>
           <div>
             <SectionHeader eyebrow={labels.nav.about} headingLevel={1} title={site.ownerName} description={site.aboutBio} />
@@ -326,6 +326,13 @@ function AboutPage({ locale }: { locale: Locale }) {
               <ButtonLink href="/teaching-events" locale={locale} variant="secondary">{labels.buttons.bookSaul}</ButtonLink>
             </div>
           </div>
+        </div>
+      </section>
+      <section className="section-pad">
+        <div className="content-wrap podcast-prose">
+          <h2 className="font-serif text-4xl">{podcast.name}</h2>
+          <p className="mt-4 leading-8 text-ink/72">{podcast.description}</p>
+          <div className="mt-7"><ButtonLink href="/podcast" locale={locale} variant="secondary">{labels.buttons.listenPodcast}</ButtonLink></div>
         </div>
       </section>
       <section className="section-pad bg-bone">
@@ -399,7 +406,7 @@ function BookDetailPage({ locale, slug }: { locale: Locale; slug: string }) {
         <div className="content-wrap grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
           <div className="sticky top-28">
             <div className="relative aspect-[2/3] overflow-hidden rounded-sm bg-ink/5 shadow-soft">
-              <Image alt={`${book.title} book cover`} className="object-cover" fill priority sizes="(min-width: 1024px) 38vw, 90vw" src={book.coverImage} unoptimized />
+              <Image alt={`${book.title} book cover`} className="object-contain" fill priority sizes="(min-width: 1024px) 38vw, 90vw" src={book.coverImage} />
             </div>
           </div>
           <div>
@@ -593,6 +600,10 @@ function VideoEmbed({ locale, video }: { locale: Locale; video: TeachingVideo })
 
   const videoType = getVideoType(video.videoUrl);
 
+  if (/^https:\/\//.test(video.videoUrl)) {
+    return <ConsentEmbed className="aspect-video w-full bg-ink" kind="video" locale={locale} mimeType={videoType} poster={video.thumbnailUrl || undefined} src={video.videoUrl} title={video.title} />;
+  }
+
   return (
     <div className="overflow-hidden rounded-sm bg-ink shadow-soft">
       <video className="aspect-video w-full bg-ink" controls poster={video.thumbnailUrl || undefined} preload="metadata">
@@ -753,10 +764,9 @@ function getEmbedUrl(videoUrl: string) {
 }
 
 function getYouTubeId(url: URL) {
-  if (url.hostname === "youtu.be") return url.pathname.split("/").filter(Boolean)[0] || "";
-  if (url.pathname.startsWith("/shorts/")) return url.pathname.split("/").filter(Boolean)[1] || "";
-  if (url.pathname.startsWith("/embed/")) return url.pathname.split("/").filter(Boolean)[1] || "";
-  return url.searchParams.get("v") || "";
+  const id = url.hostname === "youtu.be" ? url.pathname.split("/").filter(Boolean)[0] :
+    url.pathname.startsWith("/shorts/") || url.pathname.startsWith("/embed/") ? url.pathname.split("/").filter(Boolean)[1] : url.searchParams.get("v");
+  return id && /^[a-zA-Z0-9_-]{11}$/.test(id) ? id : "";
 }
 
 function getVideoType(videoUrl: string) {

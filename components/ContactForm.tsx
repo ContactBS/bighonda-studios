@@ -73,8 +73,7 @@ export function ContactForm({
   }
 
   return (
-    <form className="grid gap-4 border border-ink/10 bg-bone p-5 shadow-soft md:p-7" data-netlify="true" name={mode} onSubmit={handleSubmit}>
-      <input name="form-name" type="hidden" value={mode} />
+    <form className="grid gap-4 border border-ink/10 bg-bone p-5 shadow-soft md:p-7" onSubmit={handleSubmit}>
       <div className="grid gap-4 md:grid-cols-2">
         <Field label={formLabels.name} name="name" onChange={(value) => updateField("name", value)} required value={form.name} />
         <Field label={formLabels.email} name="email" onChange={(value) => updateField("email", value)} required type="email" value={form.email} />

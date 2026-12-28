@@ -1,0 +1,21 @@
+# Privacy And Tracker Audit
+
+Audit date: 28 December 2026. Source inspection found no active analytics SDK, ad pixel, fingerprinting code, external font, or third-party JavaScript on public pages. The only first-party browser storage found is `bighonda-cookie-consent` in localStorage (up to 180 days). Hosting/provider behavior outside this repository was not audited.
+
+| Provider | Purpose and possible data transfer | Cookies/storage and essential status | Consent and load timing | Final status |
+| --- | --- | --- | --- | --- |
+| Vercel/host | Delivers pages/assets; receives IP, user agent, request metadata and operational logs. | Hosting essential; platform logging not controlled by site consent. | Before consent, necessary delivery. | Preserved; production logging/analytics configuration needs owner review. |
+| Transistor RSS | Server fetches episode metadata. Transistor sees server-side request details. | No browser cookie from RSS fetch. | Server-side, independent of media consent. | Preserved with timeout, response cap, snapshot fallback. |
+| Transistor audio | Browser requests audio from `media.transistor.fm` when playback starts. IP and player request data may transfer. | Provider behavior may vary; playback is user-initiated. | Audio uses `preload="none"`; text remains readable without playback. | Preserved; browser request timing not independently measured here. |
+| Transistor artwork | Episode CDN artwork may be fetched by Next's image optimizer. | No direct browser request to the CDN when optimized; host may see server request. | May be optimized during page/image request. | Restricted to Transistor image host. |
+| YouTube/YouTube Shorts | Video iframe can transfer IP, referrer, and playback activity; provider may set cookies. | Non-essential media. | Iframe absent until media consent. | Click-to-load retained; browser-network check pending. |
+| Vimeo | Same kind of transfer for video iframe. | Non-essential media. | Iframe absent until media consent. | Click-to-load retained. |
+| Spotify | Embedded player may receive IP, referrer, and playback activity/cookies. | Non-essential media. | Iframe absent until media consent. | Click-to-load retained. |
+| Cloudinary or other direct hosted video | External video host receives media requests and may log IP/referrer. | Non-essential when externally hosted. | External `<video>` source now absent until media consent; local files remain immediate. | Host must be added explicitly to CSP and checked in Preview. |
+| Buttondown | If configured, receives voluntarily entered email after explicit checkbox consent through the server. | Provider-side processing; site does not store subscriber data. | No request/form when unconfigured locally; provider request only on valid submission. | Integration preserved, key server-side. Production configuration unknown. |
+| Apple Books, Amazon, Google Play, Apple Music, Instagram, other retailers/social sites | Outbound links transfer normal navigation data only when clicked; destinations have their own policies. | No site-set cookies for links. | No third-party iframe/script just from an href. | Links preserved; redundant share parameters removed. |
+| GitHub/Decap | Repository host and optional future CMS. | No active admin script or login. | No CMS provider request from disabled `/admin`. | Scaffold disabled pending authenticated setup. |
+
+The consent interface offers Accept all, Reject non-essential, Manage preferences, and footer settings in English, French, and Swedish. Optional media starts unchecked. Choices can be changed or withdrawn; if storage is blocked, the choice is held only for the current page session. RSS text, transcripts, book information, and local images do not depend on media consent. The policy pages describe these categories and the 180-day local choice.
+
+**Verification limit:** static code and server-rendered HTML were checked, but browser network panels were unavailable in this sandbox. Preview testing must confirm no YouTube/Vimeo/Spotify/Cloudinary requests before consent, then confirm expected requests after consent and none after withdrawal/reload. Do not describe this as a completed GDPR assessment; obtain legal review for lawful bases, retention, transfers, and production provider settings.

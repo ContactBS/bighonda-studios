@@ -23,7 +23,7 @@
       },
       {
         "title": "Podcasting",
-        "description": "Korta predikningar och reflekterande samtal som hjälper lyssnare att förnya sinnet."
+        "description": "Korta budskap och ärliga frågor som prövar välbekanta kristna föreställningar mot Bibeln."
       },
       {
         "title": "Fotografi",
@@ -86,7 +86,8 @@
     }
   ],
   "podcast": {
-    "description": "Korta och lättillgängliga predikningar som hjälper lyssnare att inte formas efter världens mönster och system, utan förvandlas genom sinnets förnyelse."
+    "description": "Tänk om några av de saker du alltid har trott om kristendomen förtjänar att granskas på nytt? Varje vecka undersöker Saul Loubassa välbekanta föreställningar, utmanar religiösa antaganden och utforskar vad Bibeln faktiskt lär om tro, relationer, mening och vardagsliv. Korta budskap. Ärliga frågor. Ett förnyat sinne.",
+    "seoDescription": "Be Ye Transformed med Saul Loubassa granskar kristna föreställningar och utforskar vad Bibeln lär om tro, relationer, mening och vardagsliv."
   },
   "music": {
     "pageTitle": "Musik av Saul",

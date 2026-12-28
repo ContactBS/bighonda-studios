@@ -23,7 +23,7 @@
       },
       {
         "title": "Podcast",
-        "description": "Courtes prédications et conversations réfléchies pour aider les auditeurs à renouveler leur intelligence."
+        "description": "Des messages courts et des questions sincères pour réexaminer les croyances chrétiennes à la lumière de la Bible."
       },
       {
         "title": "Photographie",
@@ -86,7 +86,8 @@
     }
   ],
   "podcast": {
-    "description": "De courtes prédications faciles à écouter pour aider les auditeurs à ne pas se conformer au modèle de ce monde, mais à être transformés par le renouvellement de l'intelligence."
+    "description": "Et si certaines des choses que vous avez toujours crues sur le christianisme méritaient d'être réexaminées ? Chaque semaine, Saul Loubassa revient sur des croyances familières, remet en question les présupposés religieux et explore ce que la Bible enseigne réellement sur la foi, les relations, le sens de la vie et le quotidien. Des messages courts. Des questions sincères. Une intelligence renouvelée.",
+    "seoDescription": "Be Ye Transformed avec Saul Loubassa réexamine les croyances chrétiennes et explore ce que la Bible enseigne sur la foi, les relations et le quotidien."
   },
   "music": {
     "pageTitle": "Musique par Saul",

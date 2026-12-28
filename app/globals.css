@@ -43,6 +43,23 @@ img {
   outline-offset: 3px;
 }
 
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  padding: 0.75rem 1rem;
+  background: var(--ink);
+  color: var(--bone);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+main:focus { outline: none; }
+
 .eyebrow {
   color: var(--bronze);
   font-size: 0.75rem;
@@ -203,6 +220,7 @@ img {
 [class~="tracking-[0.2em]"] { letter-spacing: 0.2em; }
 [class~="tracking-[0.22em]"] { letter-spacing: 0.22em; }
 .object-cover { object-fit: cover; }
+.object-contain { object-fit: contain; }
 .outline-none { outline: 0; }
 .transition { transition: all 180ms ease; }
 .duration-500 { transition-duration: 500ms; }
@@ -266,6 +284,8 @@ img {
 .home-hero-inner { min-height: min(70vh, 700px); }
 .desktop-nav { display: flex; }
 .mobile-menu { display: none; }
+.desktop-nav [aria-current="page"],
+.mobile-menu-panel [aria-current="page"] { color: var(--clay); text-decoration: underline; text-underline-offset: .3em; }
 .footer-grid { grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 0.7fr)); }
 
 .studio-button {

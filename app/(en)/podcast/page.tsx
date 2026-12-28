@@ -7,13 +7,13 @@ export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: podcast.name,
-  description: `${podcast.description} Hosted by Saul Loubassa Bighonda.`,
+  description: podcast.seoDescription,
   alternates: {
     canonical: absoluteUrl("/podcast"),
     types: { "application/rss+xml": [{ url: PODCAST_RSS_URL, title: podcast.name }] },
     languages: { en: absoluteUrl("/podcast"), fr: absoluteUrl("/fr/podcast"), sv: absoluteUrl("/sv/podcast") }
   },
-  openGraph: { title: podcast.name, description: podcast.description, url: absoluteUrl("/podcast"), images: [podcast.coverImage] }
+  openGraph: { title: podcast.name, description: podcast.seoDescription, url: absoluteUrl("/podcast"), images: [podcast.coverImage] }
 };
 
 export default function PodcastPage() {
