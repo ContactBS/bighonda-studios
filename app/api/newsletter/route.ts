@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { isNewsletterConfigured, subscribeToNewsletter } from "@/lib/newsletter/provider";
+import { isNewsletterConfigured, NewsletterRateLimitedError, subscribeToNewsletter } from "@/lib/newsletter/provider";
 
 export const runtime = "nodejs";
 
@@ -40,6 +40,9 @@ export async function POST(request: Request) {
     await subscribeToNewsletter(email);
     return NextResponse.json({ ok: true });
   } catch (error) {
+    if (error instanceof NewsletterRateLimitedError) {
+      return NextResponse.json({ error: "Please try again later." }, { status: 429, headers: { "Retry-After": String(error.retryAfterSeconds) } });
+    }
     if (process.env.NODE_ENV === "development") console.warn("Newsletter signup failed.", error);
     return NextResponse.json({ error: "We could not complete the signup. Please try again later." }, { status: 502 });
   }

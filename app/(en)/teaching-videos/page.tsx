@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ConsentEmbed } from "@/components/ConsentEmbed";
+import { getVideoEmbedUrl } from "@/lib/media-urls.mjs";
 import { SectionHeader } from "@/components/SectionHeader";
 import { absoluteUrl, teachingVideos } from "@/lib/content";
 import type { TeachingVideo } from "@/lib/types";
@@ -48,7 +49,7 @@ function TeachingVideoCard({ video }: { video: TeachingVideo }) {
 }
 
 function VideoEmbed({ video }: { video: TeachingVideo }) {
-  const embedUrl = getEmbedUrl(video.videoUrl);
+  const embedUrl = getVideoEmbedUrl(video.videoUrl);
 
   if (embedUrl) {
     return (
@@ -77,33 +78,6 @@ function VideoEmbed({ video }: { video: TeachingVideo }) {
       </video>
     </div>
   );
-}
-
-function getEmbedUrl(videoUrl: string) {
-  try {
-    const url = new URL(videoUrl);
-    const host = url.hostname.replace(/^www\./, "");
-
-    if (host === "youtube.com" || host === "m.youtube.com" || host === "youtu.be") {
-      const videoId = getYouTubeId(url);
-      if (videoId) return `https://www.youtube.com/embed/${videoId}`;
-    }
-
-    if (host === "vimeo.com" || host === "player.vimeo.com") {
-      const videoId = url.pathname.split("/").filter(Boolean).pop();
-      if (videoId && /^\d+$/.test(videoId)) return `https://player.vimeo.com/video/${videoId}`;
-    }
-  } catch {
-    return "";
-  }
-
-  return "";
-}
-
-function getYouTubeId(url: URL) {
-  const id = url.hostname === "youtu.be" ? url.pathname.split("/").filter(Boolean)[0] :
-    url.pathname.startsWith("/shorts/") || url.pathname.startsWith("/embed/") ? url.pathname.split("/").filter(Boolean)[1] : url.searchParams.get("v");
-  return id && /^[a-zA-Z0-9_-]{11}$/.test(id) ? id : "";
 }
 
 function getVideoType(videoUrl: string) {

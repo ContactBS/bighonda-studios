@@ -131,6 +131,7 @@ async function fetchFeed(): Promise<Episode[]> {
 }
 
 export async function getPodcastEpisodes(): Promise<Episode[]> {
+  if (process.env.BIGHONDA_BUILD_PHASE === "1") return snapshot as Episode[];
   try {
     lastSuccessfulEpisodes = await fetchFeed();
     return lastSuccessfulEpisodes;

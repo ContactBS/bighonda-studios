@@ -18,6 +18,7 @@ import { absoluteUrl, getBookingUrl, getContactEmail } from "@/lib/content";
 import { defaultLocale, isLocale, localeOg, localizedInternalHref, localizedPath, localizedRoutes, type Locale, ui } from "@/lib/i18n-config";
 import { acceptsDirectPayments, getLegalPolicy, getRetailerLabel, type LegalPolicyKey } from "@/lib/legal";
 import { getLocalizedBookBySlug, getLocalizedContent, getLocalizedFeaturedBook, getLocalizedFeaturedPhotos, getLocalizedRecentMusicReleases } from "@/lib/localized-content";
+import { getSpotifyArtistEmbedUrl, getVideoEmbedUrl } from "@/lib/media-urls.mjs";
 import type { MusicRelease, TeachingVideo } from "@/lib/types";
 import { getPodcastEpisodes, PODCAST_RSS_URL } from "@/lib/podcast-rss";
 
@@ -582,7 +583,7 @@ function TeachingVideoCard({ locale, video }: { locale: Locale; video: TeachingV
 }
 
 function VideoEmbed({ locale, video }: { locale: Locale; video: TeachingVideo }) {
-  const embedUrl = getEmbedUrl(video.videoUrl);
+  const embedUrl = getVideoEmbedUrl(video.videoUrl);
 
   if (embedUrl) {
     return (
@@ -742,48 +743,9 @@ function ContactPage({ locale }: { locale: Locale }) {
   );
 }
 
-function getEmbedUrl(videoUrl: string) {
-  try {
-    const url = new URL(videoUrl);
-    const host = url.hostname.replace(/^www\./, "");
-
-    if (host === "youtube.com" || host === "m.youtube.com" || host === "youtu.be") {
-      const videoId = getYouTubeId(url);
-      if (videoId) return `https://www.youtube.com/embed/${videoId}`;
-    }
-
-    if (host === "vimeo.com" || host === "player.vimeo.com") {
-      const videoId = url.pathname.split("/").filter(Boolean).pop();
-      if (videoId && /^\d+$/.test(videoId)) return `https://player.vimeo.com/video/${videoId}`;
-    }
-  } catch {
-    return "";
-  }
-
-  return "";
-}
-
-function getYouTubeId(url: URL) {
-  const id = url.hostname === "youtu.be" ? url.pathname.split("/").filter(Boolean)[0] :
-    url.pathname.startsWith("/shorts/") || url.pathname.startsWith("/embed/") ? url.pathname.split("/").filter(Boolean)[1] : url.searchParams.get("v");
-  return id && /^[a-zA-Z0-9_-]{11}$/.test(id) ? id : "";
-}
-
 function getVideoType(videoUrl: string) {
   if (videoUrl.endsWith(".webm")) return "video/webm";
   if (videoUrl.endsWith(".mov")) return "video/quicktime";
   if (videoUrl.endsWith(".m4v")) return "video/x-m4v";
   return "video/mp4";
-}
-
-function getSpotifyArtistEmbedUrl(artistUrl: string) {
-  try {
-    const url = new URL(artistUrl);
-    const parts = url.pathname.split("/").filter(Boolean);
-    const artistIndex = parts.indexOf("artist");
-    const artistId = artistIndex >= 0 ? parts[artistIndex + 1] : "";
-    return artistId ? `https://open.spotify.com/embed/artist/${artistId}` : "";
-  } catch {
-    return "";
-  }
 }

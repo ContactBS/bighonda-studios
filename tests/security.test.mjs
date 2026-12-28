@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { plainText } from "../lib/podcast/plain-text.mjs";
+import { getSpotifyArtistEmbedUrl, getVideoEmbedUrl } from "../lib/media-urls.mjs";
 import { readLimitedText } from "../lib/podcast/read-limited-text.mjs";
 import { serializeJsonLd } from "../lib/serialize-json-ld.mjs";
 import nextConfig from "../next.config.mjs";
@@ -42,12 +43,36 @@ test("podcast description is exact and localized copies are present", () => {
   }
 });
 
+test("registration-pending configuration keeps direct payments off", () => {
+  const legal = readJson("legal.json");
+  const site = readJson("site.json");
+  assert.equal(legal.settings.registrationStatus, "pending");
+  assert.equal(legal.settings.acceptsDirectPayments, false);
+  assert.equal(legal.settings.organisationNumber, "");
+  assert.equal(legal.settings.vatNumber, "");
+  assert.equal(site.bookingUrl, "");
+});
+
+test("current media links produce valid embed URLs", () => {
+  const videos = readJson("videos.json");
+  const music = readJson("music.json");
+  assert.equal(getVideoEmbedUrl(videos[0].videoUrl), "https://www.youtube.com/embed/BLuYqPFmHpM");
+  assert.equal(getSpotifyArtistEmbedUrl(music.spotifyArtistUrl), "https://open.spotify.com/embed/artist/3VAf94I2r5ER901moq1pfu");
+  assert.equal(getVideoEmbedUrl("https://vimeo.com/123456"), "https://player.vimeo.com/video/123456");
+  assert.equal(getVideoEmbedUrl("javascript:alert(1)"), "");
+  assert.equal(getSpotifyArtistEmbedUrl("https://example.com/artist/3VAf94I2r5ER901moq1pfu"), "");
+});
+
 test("security headers cover embedded media without wildcard scripts", async () => {
   const [{ headers }] = await nextConfig.headers();
   const csp = headers.find(({ key }) => key === "Content-Security-Policy")?.value || "";
   assert.match(csp, /frame-ancestors 'none'/);
   assert.match(csp, /media-src[^;]*res\.cloudinary\.com/);
   assert.match(csp, /frame-src[^;]*youtube-nocookie\.com/);
+  assert.match(csp, /script-src-attr 'none'/);
+  assert.match(csp, /style-src-elem 'self'/);
+  assert.match(csp, /font-src 'self'/);
+  assert.match(csp, /form-action 'self'/);
   assert.doesNotMatch(csp, /script-src[^;]*\*/);
   assert.ok(headers.some(({ key }) => key === "Strict-Transport-Security"));
 });

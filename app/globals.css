@@ -284,6 +284,8 @@ main:focus { outline: none; }
 .home-hero-inner { min-height: min(70vh, 700px); }
 .desktop-nav { display: flex; }
 .mobile-menu { display: none; }
+.language-switcher { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem; border-left: 1px solid rgba(25,22,19,.1); padding-left: .75rem; }
+.language-switcher a { display: inline-flex; white-space: nowrap; padding-inline: .5rem; }
 .desktop-nav [aria-current="page"],
 .mobile-menu-panel [aria-current="page"] { color: var(--clay); text-decoration: underline; text-underline-offset: .3em; }
 .footer-grid { grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 0.7fr)); }

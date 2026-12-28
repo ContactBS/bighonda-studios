@@ -6,9 +6,9 @@ import type { Locale } from "@/lib/i18n-config";
 import { localizedPath } from "@/lib/i18n-config";
 
 const copy = {
-  en: { email: "Email address", consent: "Send me free Bighonda Studios updates by email. I can unsubscribe at any time.", submit: "Subscribe", pending: "Submitting...", success: "Check your inbox to confirm your subscription.", privacy: "Privacy Policy" },
-  fr: { email: "Adresse e-mail", consent: "Envoyez-moi gratuitement les actualités de Bighonda Studios. Je peux me désabonner à tout moment.", submit: "S'abonner", pending: "Envoi en cours...", success: "Vérifiez votre boîte de réception pour confirmer votre abonnement.", privacy: "Politique de confidentialité" },
-  sv: { email: "E-postadress", consent: "Skicka mig kostnadsfria uppdateringar från Bighonda Studios. Jag kan avsluta prenumerationen när som helst.", submit: "Prenumerera", pending: "Skickar...", success: "Kontrollera din inkorg för att bekräfta prenumerationen.", privacy: "Integritetspolicy" }
+  en: { email: "Email address", consent: "Send me free Bighonda Studios updates by email. I can unsubscribe at any time.", submit: "Subscribe", pending: "Submitting...", success: "Check your inbox to confirm your subscription.", privacy: "Privacy Policy", rateLimited: "Too many requests. Please try again later.", unavailable: "Signup is unavailable right now.", error: "Signup failed. Please try again." },
+  fr: { email: "Adresse e-mail", consent: "Envoyez-moi gratuitement les actualités de Bighonda Studios. Je peux me désabonner à tout moment.", submit: "S'abonner", pending: "Envoi en cours...", success: "Vérifiez votre boîte de réception pour confirmer votre abonnement.", privacy: "Politique de confidentialité", rateLimited: "Trop de demandes. Veuillez réessayer plus tard.", unavailable: "L'inscription est indisponible pour le moment.", error: "L'inscription a échoué. Veuillez réessayer." },
+  sv: { email: "E-postadress", consent: "Skicka mig kostnadsfria uppdateringar från Bighonda Studios. Jag kan avsluta prenumerationen när som helst.", submit: "Prenumerera", pending: "Skickar...", success: "Kontrollera din inkorg för att bekräfta prenumerationen.", privacy: "Integritetspolicy", rateLimited: "För många förfrågningar. Försök igen senare.", unavailable: "Prenumerationen är inte tillgänglig just nu.", error: "Prenumerationen misslyckades. Försök igen." }
 } as const;
 
 export function NewsletterForm({ locale = "en", submitLabel }: { locale?: Locale; submitLabel?: string }) {
@@ -21,6 +21,7 @@ export function NewsletterForm({ locale = "en", submitLabel }: { locale?: Locale
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
+    let errorMessage: string = labels.error;
     setStatus("pending");
     try {
       const response = await fetch("/api/newsletter", {
@@ -28,14 +29,16 @@ export function NewsletterForm({ locale = "en", submitLabel }: { locale?: Locale
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: data.get("email"), consent: data.get("consent") === "on", website: data.get("website") })
       });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Signup failed.");
+      if (!response.ok) {
+        errorMessage = response.status === 429 ? labels.rateLimited : response.status === 503 ? labels.unavailable : labels.error;
+        throw new Error("Newsletter signup failed");
+      }
       setStatus("success");
       setMessage(labels.success);
       form.reset();
-    } catch (error) {
+    } catch {
       setStatus("error");
-      setMessage(error instanceof Error ? error.message : "Signup failed.");
+      setMessage(errorMessage);
     }
   }
 

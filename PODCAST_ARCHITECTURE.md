@@ -8,7 +8,7 @@ The parser reads GUID, title, publication time, enclosure URL, description/show 
 
 ## Refresh and failure behavior
 
-The homepage, podcast archive and episode pages, localized archive pages, and sitemap use one-hour ISR (`revalidate = 3600`). After an hour, the next request can trigger revalidation; no manual deployment is needed for new feed episodes. New episode URLs are generated on demand because `dynamicParams` is enabled. The RSS request has a seven-second timeout and a streamed 2 MB response limit. On failure, a warm server process uses its last successful feed; otherwise it falls back to the saved snapshot. The build succeeds without Transistor being reachable. A cold process may temporarily show the snapshot rather than newer live episodes; refreshing it after releases narrows that gap.
+The homepage, podcast archive and episode pages, localized archive pages, and sitemap use one-hour ISR (`revalidate = 3600`). After an hour, the next request can trigger revalidation; no manual deployment is needed for new feed episodes. New episode URLs are generated on demand because `dynamicParams` is enabled. The RSS request has a seven-second timeout and a streamed 2 MB response limit. On failure, a warm server process uses its last successful feed; otherwise it falls back to the saved snapshot. `npm run build` sets a build-only flag and uses the saved snapshot without requesting Transistor; runtime requests still refresh the feed. A cold process may temporarily show the snapshot rather than newer live episodes; refreshing it after releases narrows that gap.
 
 Refresh the emergency snapshot after reviewing the feed:
 
