@@ -20,12 +20,15 @@ jobs:
     env:
       NEXT_TELEMETRY_DISABLED: "1"
       PLAYWRIGHT_BROWSERS_PATH: .playwright-browsers
-      NETWORK_PRIVACY_REPORT_PATH: ${{ runner.temp }}/NETWORK_PRIVACY_REPORT.md
     steps:
       - name: Check out source
         uses: actions/checkout@v6
         with:
           persist-credentials: false
+
+      - name: Configure privacy report path
+        shell: bash
+        run: echo "NETWORK_PRIVACY_REPORT_PATH=$RUNNER_TEMP/NETWORK_PRIVACY_REPORT.md" >> "$GITHUB_ENV"
 
       - name: Set up Node.js
         uses: actions/setup-node@v6
@@ -61,6 +64,6 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: network-privacy-report
-          path: ${{ runner.temp }}/NETWORK_PRIVACY_REPORT.md
+          path: ${{ env.NETWORK_PRIVACY_REPORT_PATH }}
           if-no-files-found: error
           retention-days: 14
