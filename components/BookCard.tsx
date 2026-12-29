@@ -17,7 +17,7 @@ export function BookCard({ book, featured = false, locale = defaultLocale }: Boo
   return (
     <article className={`grid gap-7 border border-ink/10 bg-bone p-5 shadow-soft md:grid-cols-[220px_1fr] md:p-7 ${featured ? "md:grid-cols-[300px_1fr]" : ""}`}>
       <Link className="relative block aspect-[2/3] overflow-hidden rounded-sm bg-ink/5" href={localizedInternalHref(`/books/${book.slug}`, locale)}>
-        <Image alt={`${book.title} book cover`} className="object-cover" fill sizes={featured ? "(min-width: 768px) 300px, 75vw" : "(min-width: 768px) 220px, 75vw"} src={book.coverImage} unoptimized />
+        <Image alt={`${book.title} book cover`} className="object-contain" fill sizes={featured ? "(min-width: 768px) 300px, 75vw" : "(min-width: 768px) 220px, 75vw"} src={book.coverImage} />
       </Link>
       <div className="flex flex-col justify-center">
         <p className="eyebrow">{book.status} / {book.year}</p>

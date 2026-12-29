@@ -18,6 +18,7 @@ import { absoluteUrl, getBookingUrl, getContactEmail } from "@/lib/content";
 import { defaultLocale, isLocale, localeOg, localizedInternalHref, localizedPath, localizedRoutes, type Locale, ui } from "@/lib/i18n-config";
 import { acceptsDirectPayments, getLegalPolicy, getRetailerLabel, type LegalPolicyKey } from "@/lib/legal";
 import { getLocalizedBookBySlug, getLocalizedContent, getLocalizedFeaturedBook, getLocalizedFeaturedPhotos, getLocalizedRecentMusicReleases } from "@/lib/localized-content";
+import { getSpotifyArtistEmbedUrl, getVideoEmbedUrl } from "@/lib/media-urls.mjs";
 import type { MusicRelease, TeachingVideo } from "@/lib/types";
 import { getPodcastEpisodes, PODCAST_RSS_URL } from "@/lib/podcast-rss";
 
@@ -109,7 +110,7 @@ export async function generateMetadata({ params }: LocalizedPageProps): Promise<
     },
     "/podcast": {
       title: labels.nav.podcast,
-      description: content.podcast.description
+      description: content.podcast.seoDescription
     },
     "/photography": {
       title: labels.nav.photography,
@@ -308,7 +309,7 @@ async function HomePage({ locale }: { locale: Locale }) {
 }
 
 function AboutPage({ locale }: { locale: Locale }) {
-  const { site } = getLocalizedContent(locale);
+  const { site, podcast } = getLocalizedContent(locale);
   const labels = ui[locale];
 
   return (
@@ -316,7 +317,7 @@ function AboutPage({ locale }: { locale: Locale }) {
       <section className="section-pad">
         <div className="content-wrap grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
           <div className="relative aspect-[4/5] overflow-hidden rounded-sm bg-ink/5 shadow-soft">
-            <Image alt={`Portrait of ${site.ownerName}`} className="object-cover" fill priority sizes="(min-width: 1024px) 42vw, 90vw" src={site.portraitImage} unoptimized />
+            <Image alt={`Portrait of ${site.ownerName}`} className="object-cover" fill priority sizes="(min-width: 1024px) 42vw, 90vw" src={site.portraitImage} />
           </div>
           <div>
             <SectionHeader eyebrow={labels.nav.about} headingLevel={1} title={site.ownerName} description={site.aboutBio} />
@@ -326,6 +327,13 @@ function AboutPage({ locale }: { locale: Locale }) {
               <ButtonLink href="/teaching-events" locale={locale} variant="secondary">{labels.buttons.bookSaul}</ButtonLink>
             </div>
           </div>
+        </div>
+      </section>
+      <section className="section-pad">
+        <div className="content-wrap podcast-prose">
+          <h2 className="font-serif text-4xl">{podcast.name}</h2>
+          <p className="mt-4 leading-8 text-ink/72">{podcast.description}</p>
+          <div className="mt-7"><ButtonLink href="/podcast" locale={locale} variant="secondary">{labels.buttons.listenPodcast}</ButtonLink></div>
         </div>
       </section>
       <section className="section-pad bg-bone">
@@ -399,7 +407,7 @@ function BookDetailPage({ locale, slug }: { locale: Locale; slug: string }) {
         <div className="content-wrap grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
           <div className="sticky top-28">
             <div className="relative aspect-[2/3] overflow-hidden rounded-sm bg-ink/5 shadow-soft">
-              <Image alt={`${book.title} book cover`} className="object-cover" fill priority sizes="(min-width: 1024px) 38vw, 90vw" src={book.coverImage} unoptimized />
+              <Image alt={`${book.title} book cover`} className="object-contain" fill priority sizes="(min-width: 1024px) 38vw, 90vw" src={book.coverImage} />
             </div>
           </div>
           <div>
@@ -575,7 +583,7 @@ function TeachingVideoCard({ locale, video }: { locale: Locale; video: TeachingV
 }
 
 function VideoEmbed({ locale, video }: { locale: Locale; video: TeachingVideo }) {
-  const embedUrl = getEmbedUrl(video.videoUrl);
+  const embedUrl = getVideoEmbedUrl(video.videoUrl);
 
   if (embedUrl) {
     return (
@@ -592,6 +600,10 @@ function VideoEmbed({ locale, video }: { locale: Locale; video: TeachingVideo })
   }
 
   const videoType = getVideoType(video.videoUrl);
+
+  if (/^https:\/\//.test(video.videoUrl)) {
+    return <ConsentEmbed className="aspect-video w-full bg-ink" kind="video" locale={locale} mimeType={videoType} poster={video.thumbnailUrl || undefined} src={video.videoUrl} title={video.title} />;
+  }
 
   return (
     <div className="overflow-hidden rounded-sm bg-ink shadow-soft">
@@ -731,49 +743,9 @@ function ContactPage({ locale }: { locale: Locale }) {
   );
 }
 
-function getEmbedUrl(videoUrl: string) {
-  try {
-    const url = new URL(videoUrl);
-    const host = url.hostname.replace(/^www\./, "");
-
-    if (host === "youtube.com" || host === "m.youtube.com" || host === "youtu.be") {
-      const videoId = getYouTubeId(url);
-      if (videoId) return `https://www.youtube.com/embed/${videoId}`;
-    }
-
-    if (host === "vimeo.com" || host === "player.vimeo.com") {
-      const videoId = url.pathname.split("/").filter(Boolean).pop();
-      if (videoId && /^\d+$/.test(videoId)) return `https://player.vimeo.com/video/${videoId}`;
-    }
-  } catch {
-    return "";
-  }
-
-  return "";
-}
-
-function getYouTubeId(url: URL) {
-  if (url.hostname === "youtu.be") return url.pathname.split("/").filter(Boolean)[0] || "";
-  if (url.pathname.startsWith("/shorts/")) return url.pathname.split("/").filter(Boolean)[1] || "";
-  if (url.pathname.startsWith("/embed/")) return url.pathname.split("/").filter(Boolean)[1] || "";
-  return url.searchParams.get("v") || "";
-}
-
 function getVideoType(videoUrl: string) {
   if (videoUrl.endsWith(".webm")) return "video/webm";
   if (videoUrl.endsWith(".mov")) return "video/quicktime";
   if (videoUrl.endsWith(".m4v")) return "video/x-m4v";
   return "video/mp4";
-}
-
-function getSpotifyArtistEmbedUrl(artistUrl: string) {
-  try {
-    const url = new URL(artistUrl);
-    const parts = url.pathname.split("/").filter(Boolean);
-    const artistIndex = parts.indexOf("artist");
-    const artistId = artistIndex >= 0 ? parts[artistIndex + 1] : "";
-    return artistId ? `https://open.spotify.com/embed/artist/${artistId}` : "";
-  } catch {
-    return "";
-  }
 }

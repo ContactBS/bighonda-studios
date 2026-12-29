@@ -229,8 +229,8 @@ Next/Image requires public URLs or configured remote URLs. These local filesyste
 
 ```bash
 rg -n --glob '!node_modules/**' --glob '!.next/**' "iclound|icloud|iCloud Drive|/Users/|Documents/Codex|Screenshot 2026" .
-find /Users/saulloubassa/Desktop /Users/saulloubassa/Downloads /Users/saulloubassa/Pictures /Users/saulloubassa/Documents/Codex -maxdepth 5 \( -iname '*98E1E6E0*' -o -iname '*9B4FD0AD5DB9*' -o -iname '*_1_105_c*' \) -print
-cp "/Users/saulloubassa/Desktop/Screenshot 2026-04-12 at 23.26.45.png" public/images/brand/screenshot-2026-04-12.png
+find "$HOME/Desktop" "$HOME/Downloads" "$HOME/Pictures" "$HOME/Documents/Codex" -maxdepth 5 \( -iname '*98E1E6E0*' -o -iname '*9B4FD0AD5DB9*' -o -iname '*_1_105_c*' \) -print
+cp "$HOME/Desktop/Screenshot 2026-04-12 at 23.26.45.png" public/images/brand/screenshot-2026-04-12.png
 cp public/images/brand/screenshot-2026-04-12.png public/images/photos/screenshot-2026-04-12.png
 npm cache clean --force
 rm -rf .next node_modules package-lock.json

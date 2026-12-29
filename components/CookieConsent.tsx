@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { defaultLocale, getLocaleFromPathname, type Locale } from "@/lib/i18n-config";
 import { getCookieConsentLabels } from "@/lib/legal";
 
@@ -20,6 +21,7 @@ const storageKey = "bighonda-cookie-consent";
 const eventName = "bighonda-cookie-settings";
 const consentVersion = 1;
 const retentionMs = 180 * 24 * 60 * 60 * 1000;
+let memoryConsent: CookieConsentValue | null = null;
 
 function makeConsent(embeddedMedia: boolean): CookieConsentValue {
   return {
@@ -38,12 +40,11 @@ function normalizeConsent(value: unknown): CookieConsentValue | null {
   const candidate = value as Partial<CookieConsentValue> & { media?: boolean };
   const updatedAt = typeof candidate.updatedAt === "string" ? candidate.updatedAt : "";
   const updatedTime = updatedAt ? new Date(updatedAt).getTime() : 0;
-  if (!Number.isFinite(updatedTime) || Date.now() - updatedTime > retentionMs) return null;
+  if (candidate.version !== consentVersion || !Number.isFinite(updatedTime) || updatedTime > Date.now() + 300_000 || Date.now() - updatedTime > retentionMs) return null;
 
   const embeddedMedia = typeof candidate.media === "boolean" ? candidate.media : Boolean(candidate.categories?.embeddedMedia);
   return {
     ...makeConsent(embeddedMedia),
-    version: typeof candidate.version === "number" ? candidate.version : consentVersion,
     updatedAt
   };
 }
@@ -51,14 +52,19 @@ function normalizeConsent(value: unknown): CookieConsentValue | null {
 function readConsent(): CookieConsentValue | null {
   try {
     const value = window.localStorage.getItem(storageKey);
-    return value ? normalizeConsent(JSON.parse(value)) : null;
+    return value ? normalizeConsent(JSON.parse(value)) : memoryConsent;
   } catch {
-    return null;
+    return memoryConsent;
   }
 }
 
 function writeConsent(value: CookieConsentValue) {
-  window.localStorage.setItem(storageKey, JSON.stringify(value));
+  memoryConsent = value;
+  try {
+    window.localStorage.setItem(storageKey, JSON.stringify(value));
+  } catch {
+    // Keep the choice for this page session when browser storage is unavailable.
+  }
   window.dispatchEvent(new CustomEvent("bighonda-cookie-consent-changed", { detail: value }));
 }
 
@@ -82,6 +88,7 @@ export function CookieSettingsButton({ locale = defaultLocale }: { locale?: Loca
 }
 
 export function CookieConsent() {
+  const pathname = usePathname();
   const [mounted, setMounted] = useState(false);
   const [open, setOpen] = useState(false);
   const [manage, setManage] = useState(false);
@@ -114,6 +121,8 @@ export function CookieConsent() {
     return () => window.removeEventListener(eventName, handleOpen);
   }, []);
 
+  useEffect(() => setLocale(getLocaleFromPathname(pathname)), [pathname]);
+
   useEffect(() => {
     if (!open) {
       previousFocusRef.current?.focus();
@@ -137,11 +146,16 @@ export function CookieConsent() {
     setManage(false);
   }
 
+  function close() {
+    setOpen(false);
+    setManage(false);
+  }
+
   return (
     <section
       aria-label={labels.bannerTitle}
       aria-modal="false"
-      className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-3xl border border-ink/15 bg-paper p-5 shadow-soft"
+      className="cookie-consent-panel border border-ink/15 bg-paper p-5 shadow-soft"
       ref={panelRef}
       role="dialog"
     >
@@ -175,23 +189,24 @@ export function CookieConsent() {
           ) : null}
         </div>
         <div className="flex flex-wrap gap-2 md:max-w-48">
+          <button className="min-h-11 rounded-sm bg-ink px-4 py-2 text-sm font-semibold text-bone" onClick={() => save(true)} type="button">
+            {labels.acceptAll}
+          </button>
+          <button className="min-h-11 rounded-sm border border-ink/20 bg-bone px-4 py-2 text-sm font-semibold text-ink" onClick={() => save(false)} type="button">
+            {labels.reject}
+          </button>
           {manage ? (
-            <button className="min-h-11 rounded-sm bg-ink px-4 py-2 text-sm font-semibold text-bone" onClick={() => save(embeddedMedia)} type="button">
+            <button className="min-h-11 rounded-sm border border-ink/20 bg-paper px-4 py-2 text-sm font-semibold text-ink" onClick={() => save(embeddedMedia)} type="button">
               {labels.save}
             </button>
           ) : (
-            <>
-              <button className="min-h-11 rounded-sm bg-ink px-4 py-2 text-sm font-semibold text-bone" onClick={() => save(true)} type="button">
-                {labels.acceptAll}
-              </button>
-              <button className="min-h-11 rounded-sm border border-ink/20 bg-bone px-4 py-2 text-sm font-semibold text-ink" onClick={() => save(false)} type="button">
-                {labels.reject}
-              </button>
-              <button className="min-h-11 rounded-sm border border-ink/20 bg-paper px-4 py-2 text-sm font-semibold text-ink" onClick={() => setManage(true)} type="button">
-                {labels.manage}
-              </button>
-            </>
+            <button className="min-h-11 rounded-sm border border-ink/20 bg-paper px-4 py-2 text-sm font-semibold text-ink" onClick={() => setManage(true)} type="button">
+              {labels.manage}
+            </button>
           )}
+          <button className="min-h-11 rounded-sm border border-ink/20 bg-paper px-4 py-2 text-sm font-semibold text-ink" onClick={close} type="button">
+            {labels.close}
+          </button>
         </div>
       </div>
     </section>

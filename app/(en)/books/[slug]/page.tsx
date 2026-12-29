@@ -63,7 +63,7 @@ export default async function BookDetailPage({ params }: BookPageProps) {
         <div className="content-wrap grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
           <div className="sticky top-28">
             <div className="relative aspect-[2/3] overflow-hidden rounded-sm bg-ink/5 shadow-soft">
-              <Image alt={`${book.title} book cover`} className="object-cover" fill priority sizes="(min-width: 1024px) 38vw, 90vw" src={book.coverImage} unoptimized />
+              <Image alt={`${book.title} book cover`} className="object-contain" fill priority sizes="(min-width: 1024px) 38vw, 90vw" src={book.coverImage} />
             </div>
           </div>
           <div>

@@ -15,13 +15,13 @@ export function LanguageSwitcher({ locale }: LanguageSwitcherProps) {
   const labels = ui[activeLocale].nav;
 
   return (
-    <div aria-label={labels.language} className="flex items-center gap-1 border-l border-ink/10 pl-3 text-xs font-semibold" role="navigation">
+    <div aria-label={labels.language} className="language-switcher text-xs font-semibold" role="navigation">
       {locales.map((targetLocale) => {
         const active = targetLocale === activeLocale;
         return (
           <Link
             aria-current={active ? "page" : undefined}
-            className={`rounded-sm px-2 py-1 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze ${
+            className={`rounded-sm py-1 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze ${
               active ? "bg-ink text-bone" : "text-ink/65 hover:bg-bone hover:text-clay"
             }`}
             href={localizedPath(translationPath, targetLocale)}

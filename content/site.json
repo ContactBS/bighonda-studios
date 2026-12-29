@@ -22,7 +22,7 @@
     },
     {
       "label": "Apple Books",
-      "url": "http://books.apple.com/us/book/id6762655058"
+      "url": "https://books.apple.com/us/book/id6762655058"
     },
     {
       "label": "Amazon Author Links",
@@ -38,7 +38,7 @@
     },
     {
       "label": "Spotify",
-      "url": "https://open.spotify.com/artist/3VAf94I2r5ER901moq1pfu?si=1pSnQjV0Qnie0QeyoNLPXg"
+      "url": "https://open.spotify.com/artist/3VAf94I2r5ER901moq1pfu"
     },
     {
       "label": "Apple Music",
@@ -58,7 +58,7 @@
     },
     {
       "title": "Podcasting",
-      "description": "Short sermons and reflective conversations made to help listeners renew the mind."
+      "description": "Short messages and honest questions that revisit familiar Christian beliefs in light of the Bible."
     },
     {
       "title": "Photography",

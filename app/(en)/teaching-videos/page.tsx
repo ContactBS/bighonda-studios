@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ConsentEmbed } from "@/components/ConsentEmbed";
+import { getVideoEmbedUrl } from "@/lib/media-urls.mjs";
 import { SectionHeader } from "@/components/SectionHeader";
 import { absoluteUrl, teachingVideos } from "@/lib/content";
 import type { TeachingVideo } from "@/lib/types";
@@ -48,7 +49,7 @@ function TeachingVideoCard({ video }: { video: TeachingVideo }) {
 }
 
 function VideoEmbed({ video }: { video: TeachingVideo }) {
-  const embedUrl = getEmbedUrl(video.videoUrl);
+  const embedUrl = getVideoEmbedUrl(video.videoUrl);
 
   if (embedUrl) {
     return (
@@ -65,6 +66,10 @@ function VideoEmbed({ video }: { video: TeachingVideo }) {
 
   const videoType = getVideoType(video.videoUrl);
 
+  if (/^https:\/\//.test(video.videoUrl)) {
+    return <ConsentEmbed className="aspect-video w-full bg-ink" kind="video" mimeType={videoType} poster={video.thumbnailUrl || undefined} src={video.videoUrl} title={video.title} />;
+  }
+
   return (
     <div className="overflow-hidden rounded-sm bg-ink shadow-soft">
       <video className="aspect-video w-full bg-ink" controls poster={video.thumbnailUrl || undefined} preload="metadata">
@@ -73,34 +78,6 @@ function VideoEmbed({ video }: { video: TeachingVideo }) {
       </video>
     </div>
   );
-}
-
-function getEmbedUrl(videoUrl: string) {
-  try {
-    const url = new URL(videoUrl);
-    const host = url.hostname.replace(/^www\./, "");
-
-    if (host === "youtube.com" || host === "m.youtube.com" || host === "youtu.be") {
-      const videoId = getYouTubeId(url);
-      if (videoId) return `https://www.youtube.com/embed/${videoId}`;
-    }
-
-    if (host === "vimeo.com" || host === "player.vimeo.com") {
-      const videoId = url.pathname.split("/").filter(Boolean).pop();
-      if (videoId && /^\d+$/.test(videoId)) return `https://player.vimeo.com/video/${videoId}`;
-    }
-  } catch {
-    return "";
-  }
-
-  return "";
-}
-
-function getYouTubeId(url: URL) {
-  if (url.hostname === "youtu.be") return url.pathname.split("/").filter(Boolean)[0] || "";
-  if (url.pathname.startsWith("/shorts/")) return url.pathname.split("/").filter(Boolean)[1] || "";
-  if (url.pathname.startsWith("/embed/")) return url.pathname.split("/").filter(Boolean)[1] || "";
-  return url.searchParams.get("v") || "";
 }
 
 function getVideoType(videoUrl: string) {

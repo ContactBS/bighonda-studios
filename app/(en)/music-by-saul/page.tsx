@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { ButtonLink } from "@/components/ButtonLink";
 import { ConsentEmbed } from "@/components/ConsentEmbed";
+import { getSpotifyArtistEmbedUrl } from "@/lib/media-urls.mjs";
 import { SectionHeader } from "@/components/SectionHeader";
 import { absoluteUrl, getRecentMusicReleases, music } from "@/lib/content";
 import type { MusicRelease } from "@/lib/types";
@@ -87,7 +88,6 @@ export default function MusicBySaulPage() {
     </>
   );
 }
-
 function MusicReleaseCard({ release }: { release: MusicRelease }) {
   return (
     <article className="flex min-h-full flex-col border border-ink/10 bg-paper p-4 shadow-soft">
@@ -107,16 +107,4 @@ function MusicReleaseCard({ release }: { release: MusicRelease }) {
       </div>
     </article>
   );
-}
-
-function getSpotifyArtistEmbedUrl(artistUrl: string) {
-  try {
-    const url = new URL(artistUrl);
-    const parts = url.pathname.split("/").filter(Boolean);
-    const artistIndex = parts.indexOf("artist");
-    const artistId = artistIndex >= 0 ? parts[artistIndex + 1] : "";
-    return artistId ? `https://open.spotify.com/embed/artist/${artistId}` : "";
-  } catch {
-    return "";
-  }
 }

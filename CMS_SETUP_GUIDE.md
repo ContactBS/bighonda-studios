@@ -1,11 +1,11 @@
 # CMS Setup Guide
 
-## What Was Added
+## Current status
 
-The site includes Decap CMS scaffolding at:
+The site includes disabled Decap CMS scaffolding in:
 
 ```text
-/admin
+public/admin/
 ```
 
 Files:
@@ -22,17 +22,17 @@ Configured collections:
 - Photography
 - Music Releases
 
-The CMS is optional. The site still builds from local fallback files if CMS login is not configured.
+`/admin` currently returns 404. The directly addressable `/admin/index.html` shows an inert noindex notice, with no login or editing capability. `public/admin/config.yml` is only a placeholder configuration; the site builds from local JSON files. No credentials or publishing permissions should be assumed to exist.
 
 ## Recommended Setup
 
-For this static Next.js site, the simplest practical admin path is Decap CMS with a GitHub backend.
+One possible future admin path is Decap CMS with a GitHub backend after authentication and access controls are reviewed.
 
-This lets Saul log in from a phone, tablet, or computer and create or edit photo, video, and music release content. Changes are saved back to the repository as JSON files.
+Do not expose a live CMS script or admin login until the repository, OAuth flow, CMS permissions, and publishing process have been tested in a preview environment.
 
 ## What You Need To Do
 
-1. Put the site in a GitHub repository.
+1. Confirm the intended GitHub repository and minimum necessary editor permissions.
 2. Update `public/admin/config.yml`:
 
 ```yaml
@@ -42,8 +42,8 @@ backend:
   branch: main
 ```
 
-3. Deploy the site.
-4. Configure a Decap-compatible login method.
+3. Configure and test a Decap-compatible login method in preview.
+4. Pin and review the Decap CMS package before replacing the disabled `/admin` page. Update CSP only for the exact hosts required.
 
 Common options:
 
@@ -51,13 +51,13 @@ Common options:
 - A GitHub OAuth app
 - A hosting provider integration that supports Decap CMS auth
 
-5. Visit:
+5. In preview, visit:
 
 ```text
 https://yourdomain.com/admin
 ```
 
-6. Log in and create Teaching Videos or Photography entries.
+6. Log in with a test editor and verify that a draft can be created, reviewed, and published without exposing secrets or bypassing the local content validators.
 
 ## Photo Uploads
 
@@ -126,13 +126,13 @@ public/uploads/music/
 
 Music fields include release title, release type, release date, description, cover art, Spotify URL, Apple Music URL, featured status, and order.
 
-The live build-safe fallback is:
+The current live source is:
 
 ```text
 content/music.json
 ```
 
-Use `content/music.json` to update the Music by Saul page until the Decap backend and publishing workflow are fully connected.
+Use `content/music.json` to update the Music by Saul page until a CMS backend and publishing workflow are fully connected and tested.
 
 ## Sanity Alternative
 

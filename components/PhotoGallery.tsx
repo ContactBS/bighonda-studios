@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { defaultLocale, type Locale, ui } from "@/lib/i18n-config";
 import { acceptsDirectPayments } from "@/lib/legal";
 import type { Photo } from "@/lib/types";
@@ -20,10 +20,10 @@ export function PhotoGallery({ photos, locale = defaultLocale }: PhotoGalleryPro
 
   return (
     <>
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label={labels.filterLabel}>
+      <div className="flex flex-wrap gap-2" role="group" aria-label={labels.filterLabel}>
         {categories.map((category) => (
           <button
-            aria-selected={activeCategory === category}
+            aria-pressed={activeCategory === category}
             className={`rounded-sm border px-4 py-2 text-sm font-semibold transition ${activeCategory === category ? "border-ink bg-ink text-bone" : "border-ink/15 bg-bone text-ink hover:border-bronze"}`}
             key={category}
             onClick={() => setActiveCategory(category)}
@@ -49,34 +49,81 @@ export function PhotoGallery({ photos, locale = defaultLocale }: PhotoGalleryPro
           </article>
         ))}
       </div>
-      {selected ? <PhotoModal locale={locale} photo={selected} onClose={() => setSelected(null)} /> : null}
+      {selected ? (
+        <PhotoModal
+          locale={locale}
+          photo={selected}
+          onClose={() => setSelected(null)}
+          onNext={() => setSelected(visiblePhotos[(visiblePhotos.findIndex((photo) => photo.slug === selected.slug) + 1) % visiblePhotos.length])}
+          onPrevious={() => setSelected(visiblePhotos[(visiblePhotos.findIndex((photo) => photo.slug === selected.slug) - 1 + visiblePhotos.length) % visiblePhotos.length])}
+          showNavigation={visiblePhotos.length > 1}
+        />
+      ) : null}
     </>
   );
 }
 
-function PhotoModal({ photo, onClose, locale }: { photo: Photo; onClose: () => void; locale: Locale }) {
+function PhotoModal({ photo, onClose, onNext, onPrevious, showNavigation, locale }: { photo: Photo; onClose: () => void; onNext: () => void; onPrevious: () => void; showNavigation: boolean; locale: Locale }) {
   const labels = ui[locale].photoGallery;
+  const titleId = useId();
+  const modalRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const actionsRef = useRef({ onClose, onNext, onPrevious });
+  actionsRef.current = { onClose, onNext, onPrevious };
   const canUseDirectPurchase = acceptsDirectPayments() && Boolean(photo.purchaseUrl);
   const purchaseLabel = canUseDirectPurchase ? labels.buyPrint : labels.requestPrint;
   const purchaseHref = canUseDirectPurchase ? photo.purchaseUrl : `mailto:hello@bighondastudios.com?subject=${encodeURIComponent(`Print enquiry: ${photo.title}`)}`;
 
+  useEffect(() => {
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeRef.current?.focus();
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") actionsRef.current.onClose();
+      if (event.key === "ArrowLeft") actionsRef.current.onPrevious();
+      if (event.key === "ArrowRight") actionsRef.current.onNext();
+      if (event.key !== "Tab") return;
+      const controls = Array.from(modalRef.current?.querySelectorAll<HTMLElement>("a[href], button:not([disabled])") || []);
+      if (!controls.length) return;
+      const first = controls[0];
+      const last = controls[controls.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    }
+
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = previousOverflow;
+      previousFocus?.focus();
+    };
+  }, []);
+
   return (
-    <div aria-modal="true" className="fixed inset-0 z-50 grid place-items-center bg-ink/75 p-4" role="dialog">
-      <div className="max-h-[90vh] w-full max-w-5xl overflow-auto bg-paper shadow-soft">
+    <div aria-labelledby={titleId} aria-modal="true" className="fixed inset-0 z-50 grid place-items-center bg-ink/75 p-4" role="dialog">
+      <div className="max-h-[90vh] w-full max-w-5xl overflow-auto bg-paper shadow-soft" ref={modalRef}>
         <div className="grid lg:grid-cols-[1.1fr_0.9fr]">
           <div className="relative min-h-[420px] bg-ink">
-            <Image alt={photo.alt} className="object-cover" fill sizes="(min-width: 1024px) 55vw, 100vw" src={photo.image} />
+            <Image alt={photo.alt} className="object-contain" fill sizes="(min-width: 1024px) 55vw, 100vw" src={photo.image} />
           </div>
           <div className="p-6 md:p-9">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="eyebrow">{photo.category}</p>
-                <h3 className="mt-3 font-serif text-4xl text-ink">{photo.title}</h3>
+                <h3 className="mt-3 font-serif text-4xl text-ink" id={titleId}>{photo.title}</h3>
               </div>
-              <button aria-label={labels.closeDetails} className="rounded-sm border border-ink/20 px-3 py-2 text-sm font-semibold text-ink hover:border-bronze" onClick={onClose} type="button">
+              <button aria-label={labels.closeDetails} className="min-h-11 rounded-sm border border-ink/20 px-3 py-2 text-sm font-semibold text-ink hover:border-bronze" onClick={onClose} ref={closeRef} type="button">
                 {labels.close}
               </button>
             </div>
+            {showNavigation ? (
+              <div className="mt-5 flex gap-3">
+                <button aria-label={labels.previousPhoto} className="min-h-11 min-w-11 rounded-sm border border-ink/20 text-ink" onClick={onPrevious} title={labels.previousPhoto} type="button">&larr;</button>
+                <button aria-label={labels.nextPhoto} className="min-h-11 min-w-11 rounded-sm border border-ink/20 text-ink" onClick={onNext} title={labels.nextPhoto} type="button">&rarr;</button>
+              </div>
+            ) : null}
             <p className="mt-5 leading-8 text-ink/72">{photo.description}</p>
             <dl className="mt-7 grid gap-4 text-sm text-ink/72">
               <div><dt className="font-semibold text-ink">{labels.location}</dt><dd>{photo.location}</dd></div>

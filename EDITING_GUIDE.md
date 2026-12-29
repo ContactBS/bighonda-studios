@@ -1,6 +1,6 @@
 # Editing Guide
 
-This site is intentionally content-driven. Most wording, links, images, prices, and service details can be changed by editing JSON files in `content/`.
+This site is intentionally content-driven. Most wording, links, and images can be changed by editing JSON files in `content/`. Run `npm run lint`, `npm test`, and `npm run build` before publishing changes.
 
 ## Homepage copy
 
@@ -91,7 +91,7 @@ To add a book, copy an existing object, update the values, and give it a unique 
 
 Edit `content/photos.json`.
 
-Future photo uploads can also be managed through `/admin` after Decap CMS is connected. The current build-safe source is `content/photos.json`; CMS-created photo entries should be reviewed and copied into that fallback file until the CMS backend workflow is fully connected and tested.
+The current source is `content/photos.json`. `/admin` is disabled until an authenticated CMS workflow is configured and reviewed.
 
 Place final photo files in:
 
@@ -113,7 +113,7 @@ If `purchaseUrl` is empty, the site shows a request/inquiry link instead of fake
 
 The Teaching Videos page is available at `/teaching-videos`.
 
-Local fallback videos are listed in `content/videos.json`. CMS-created video entries can be saved in `content/cms/videos/` after admin setup; keep `content/videos.json` updated as the build-safe fallback source.
+Videos are listed in `content/videos.json`. The CMS is not active.
 
 Local video files should live in:
 
@@ -127,7 +127,7 @@ Use public paths in content:
 "/videos/example-teaching.mp4"
 ```
 
-The page also supports external YouTube, YouTube Shorts, Vimeo, and direct hosted video URLs such as Cloudinary MP4 links. For large video files, prefer YouTube, Vimeo, Cloudinary, or another hosted video service instead of storing large files in the repository.
+The page also supports external YouTube, YouTube Shorts, Vimeo, and direct hosted HTTPS video URLs such as Cloudinary MP4 links. External players and hosted video wait for media consent; local video does not. For a new host, update and test the Content Security Policy in `next.config.mjs`. For large video files, prefer hosted video instead of storing large files in the repository.
 
 ## Music by Saul
 
@@ -172,7 +172,9 @@ Use public paths in content:
 
 ## Podcast
 
-Edit `content/podcast.json` for the show name, description, Transistor URL, and cover. Episodes come from `https://feeds.transistor.fm/be-ye-transformed`, not from hand-written entries in that file. The site refreshes the feed hourly on demand and uses `content/podcast-snapshot.json` if the feed is unavailable. Run `npm run update:podcast-snapshot` to refresh the saved fallback after checking the feed. See `PODCAST_ARCHITECTURE.md`.
+Edit `content/podcast.json` for the English show name, exact website description, short SEO description, Transistor URL, and cover. The description shown on this website is independent of the RSS series description, so an RSS update will not overwrite it. Update `content/locales/fr/content.json` and `content/locales/sv/content.json` when changing the show description. To change the description on Transistor, Spotify, or Apple Podcasts, edit the show settings in Transistor separately and allow the listening platforms to refresh.
+
+Episodes come from `https://feeds.transistor.fm/be-ye-transformed`, not from hand-written entries in `content/podcast.json`. The site refreshes the feed hourly on demand and uses `content/podcast-snapshot.json` if the feed is unavailable. Run `npm run update:podcast-snapshot` to refresh the saved fallback after checking the feed. See `PODCAST_ARCHITECTURE.md`.
 
 For a transcript not in the RSS feed, add `content/transcripts/<episode-slug>.txt` as UTF-8 plain text. Only publish a transcript that accurately represents the episode.
 
@@ -203,7 +205,7 @@ NEXT_PUBLIC_CONTACT_EMAIL=hello@yourdomain.com
 NEXT_PUBLIC_BOOKING_URL=https://cal.com/your-name
 ```
 
-If `NEXT_PUBLIC_BOOKING_URL` is set, the site shows a Book a Time button. If `NEXT_PUBLIC_CONTACT_EMAIL` is set, mailto forms use that email.
+The Book a Time button is also guarded by the registered/direct-payments settings in `content/legal.json`; it stays off while registration is pending. If `NEXT_PUBLIC_CONTACT_EMAIL` is set, mailto forms use that email.
 
 ## How to Add or Replace Images
 
@@ -280,26 +282,24 @@ The site tries to fetch episodes from:
 https://feeds.transistor.fm/be-ye-transformed
 ```
 
-If the RSS fetch fails or times out, the site uses local fallback content from `content/podcast.json`. This prevents the production build from hanging or failing because of the RSS feed.
+If the RSS fetch fails or times out, the site uses the last successful feed held by a warm server process, or local episode fallback content from `content/podcast-snapshot.json`. The show-level website description remains in `content/podcast.json`.
 
 ## Forms
 
 The forms do not store submissions locally. They compose an email to the configured contact address.
 
-To use Formspree, Netlify Forms, or another provider later, replace the submit behavior in `components/ContactForm.tsx` with the provider action.
-
-For Netlify Forms, keep the `data-netlify="true"` form attribute and follow Netlify's form setup instructions after deployment.
+To use Formspree, Netlify Forms, or another provider later, design and test a server-side submission flow first, then update the Privacy Policy. The current form does not silently submit to any provider.
 
 ## Optional Decap CMS
 
-An optional Decap CMS entry is included at `/admin`.
+`/admin` currently returns 404. `/admin/index.html` is an inert noindex notice; there is no active CMS login or publishing workflow.
 
 Files:
 
 - `public/admin/index.html`
 - `public/admin/config.yml`
 
-This is optional and does not affect the build. To make it fully functional, connect it to GitHub/Netlify Identity or another compatible Decap backend and update the backend settings in `public/admin/config.yml`.
+To activate it later, configure a secure backend and authentication, replace the static page with a reviewed pinned CMS build, update `public/admin/config.yml`, and test the entire publishing workflow before deployment. See `CMS_SETUP_GUIDE.md`.
 
 Decap CMS is configured for:
 

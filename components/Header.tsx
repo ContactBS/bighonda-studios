@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { site } from "@/lib/content";
@@ -27,10 +27,20 @@ export function Header({ locale = defaultLocale }: HeaderProps) {
   const pathname = usePathname() || "/";
   const activeLocale = getLocaleFromPathname(pathname) || locale;
   const labels = ui[activeLocale].nav;
+  const mobileMenuRef = useRef<HTMLDetailsElement>(null);
+
+  function isActive(href: string) {
+    const target = localizedInternalHref(href, activeLocale);
+    return href === "/" ? pathname === target : pathname === target || pathname.startsWith(`${target}/`);
+  }
 
   useEffect(() => {
     document.documentElement.lang = activeLocale;
   }, [activeLocale]);
+
+  useEffect(() => {
+    if (mobileMenuRef.current) mobileMenuRef.current.open = false;
+  }, [pathname]);
 
   return (
     <header className="sticky top-0 z-40 border-b border-ink/10 bg-paper/90 backdrop-blur">
@@ -44,17 +54,17 @@ export function Header({ locale = defaultLocale }: HeaderProps) {
         </Link>
         <div className="desktop-nav flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium text-ink/70">
           {nav.map((item) => (
-            <Link className="transition hover:text-clay focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-bronze" href={localizedInternalHref(item.href, activeLocale)} key={item.href}>
+            <Link aria-current={isActive(item.href) ? "page" : undefined} className="transition hover:text-clay focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-bronze" href={localizedInternalHref(item.href, activeLocale)} key={item.href}>
               {labels[item.labelKey]}
             </Link>
           ))}
           <LanguageSwitcher locale={activeLocale} />
         </div>
-        <details className="mobile-menu">
+        <details className="mobile-menu" ref={mobileMenuRef}>
           <summary className="studio-button studio-button-outline">{activeLocale === "fr" ? "Menu" : activeLocale === "sv" ? "Meny" : "Menu"}</summary>
           <div className="mobile-menu-panel">
             {nav.map((item) => (
-              <Link href={localizedInternalHref(item.href, activeLocale)} key={item.href}>{labels[item.labelKey]}</Link>
+              <Link aria-current={isActive(item.href) ? "page" : undefined} href={localizedInternalHref(item.href, activeLocale)} key={item.href}>{labels[item.labelKey]}</Link>
             ))}
             <LanguageSwitcher locale={activeLocale} />
           </div>

@@ -17,7 +17,7 @@
     "purchaseLinks": [
       {
         "label": "Apple Books",
-        "url": "http://books.apple.com/us/book/id6762655058"
+        "url": "https://books.apple.com/us/book/id6762655058"
       },
       {
         "label": "Amazon",
@@ -25,7 +25,7 @@
       },
       {
         "label": "Google Play Books",
-        "url": "https://play.google.com/store/books/details?id=QdvREQAAQBAJ&pli=1"
+        "url": "https://play.google.com/store/books/details?id=QdvREQAAQBAJ"
       }
     ],
     "related": {
@@ -51,7 +51,7 @@
     "purchaseLinks": [
       {
         "label": "Apple Books",
-        "url": "http://books.apple.com/us/book/id6503630804"
+        "url": "https://books.apple.com/us/book/id6503630804"
       },
       {
         "label": "Amazon",

@@ -3,7 +3,7 @@ import Image from "next/image";
 import { ButtonLink } from "@/components/ButtonLink";
 import { SectionHeader } from "@/components/SectionHeader";
 import { NewsletterSignup } from "@/components/NewsletterSignup";
-import { absoluteUrl, site } from "@/lib/content";
+import { absoluteUrl, podcast, site } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "About",
@@ -17,7 +17,7 @@ export default function AboutPage() {
       <section className="section-pad">
         <div className="content-wrap grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
           <div className="relative aspect-[4/5] overflow-hidden rounded-sm bg-ink/5 shadow-soft">
-            <Image alt={`Portrait of ${site.ownerName}`} className="object-cover" fill priority sizes="(min-width: 1024px) 42vw, 90vw" src={site.portraitImage} unoptimized />
+            <Image alt={`Portrait of ${site.ownerName}`} className="object-cover" fill priority sizes="(min-width: 1024px) 42vw, 90vw" src={site.portraitImage} />
           </div>
           <div>
             <SectionHeader eyebrow="About" headingLevel={1} title={site.ownerName} description={site.aboutBio} />
@@ -29,7 +29,7 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
-      <section className="section-pad"><div className="content-wrap podcast-prose"><h2 className="font-serif text-4xl">Explore Saul&apos;s work</h2><p className="mt-4 leading-8 text-ink/72">Read his books, listen to Be Ye Transformed, view his photographs, hear Music by Saul, and explore his teaching videos.</p><div className="mt-7 flex flex-wrap gap-3"><ButtonLink href="/books" variant="secondary">Books</ButtonLink><ButtonLink href="/podcast" variant="secondary">Podcast</ButtonLink><ButtonLink href="/photography" variant="secondary">Photography</ButtonLink><ButtonLink href="/music-by-saul" variant="secondary">Music</ButtonLink><ButtonLink href="/teaching-videos" variant="secondary">Teaching Videos</ButtonLink></div></div></section>
+      <section className="section-pad"><div className="content-wrap podcast-prose"><h2 className="font-serif text-4xl">Explore Saul&apos;s work</h2><p className="mt-4 leading-8 text-ink/72">Read his books, listen to Be Ye Transformed, view his photographs, hear Music by Saul, and explore his teaching videos.</p><h3 className="mt-8 font-serif text-2xl">Be Ye Transformed</h3><p className="mt-3 leading-8 text-ink/72">{podcast.description}</p><div className="mt-7 flex flex-wrap gap-3"><ButtonLink href="/books" variant="secondary">Books</ButtonLink><ButtonLink href="/podcast" variant="secondary">Podcast</ButtonLink><ButtonLink href="/photography" variant="secondary">Photography</ButtonLink><ButtonLink href="/music-by-saul" variant="secondary">Music</ButtonLink><ButtonLink href="/teaching-videos" variant="secondary">Teaching Videos</ButtonLink></div></div></section>
       <NewsletterSignup />
       <section className="section-pad bg-bone">
         <div className="content-wrap">

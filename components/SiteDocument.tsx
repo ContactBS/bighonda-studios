@@ -4,11 +4,10 @@ import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { JsonLd } from "@/components/JsonLd";
 import { NewsletterSignup } from "@/components/NewsletterSignup";
-import { normalizeLocale } from "@/lib/i18n-config";
+import type { Locale } from "@/lib/i18n-config";
 import { absoluteUrl, site } from "@/lib/content";
-import "./globals.css";
 
-export const metadata: Metadata = {
+export const baseMetadata: Metadata = {
   metadataBase: new URL(absoluteUrl()),
   title: {
     default: `${site.brandName} | ${site.ownerName}`,
@@ -19,14 +18,7 @@ export const metadata: Metadata = {
     title: `${site.brandName} | ${site.ownerName}`,
     description: site.seoDescription,
     siteName: site.brandName,
-    images: [
-      {
-        url: site.heroImage,
-        width: 1200,
-        height: 630,
-        alt: `${site.brandName} editorial studio image`
-      }
-    ],
+    images: [{ url: site.heroImage, width: 1200, height: 630, alt: `${site.brandName} editorial studio image` }],
     locale: "en_US",
     type: "website"
   },
@@ -38,15 +30,12 @@ export const metadata: Metadata = {
   }
 };
 
-type RootLayoutProps = Readonly<{
+type SiteDocumentProps = Readonly<{
   children: React.ReactNode;
-  params: Promise<{
-    locale?: string;
-  }>;
+  locale: Locale;
 }>;
 
-export default async function RootLayout({ children, params }: RootLayoutProps) {
-  const locale = normalizeLocale((await params).locale);
+export function SiteDocument({ children, locale }: SiteDocumentProps) {
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -64,9 +53,7 @@ export default async function RootLayout({ children, params }: RootLayoutProps) 
         "@id": absoluteUrl("/#organization"),
         name: site.brandName,
         url: absoluteUrl(),
-        founder: {
-          "@id": absoluteUrl("/#person")
-        }
+        founder: { "@id": absoluteUrl("/#person") }
       },
       {
         "@type": "WebSite",
@@ -79,12 +66,15 @@ export default async function RootLayout({ children, params }: RootLayoutProps) 
     ]
   };
 
+  const skipLabel = locale === "fr" ? "Aller au contenu" : locale === "sv" ? "Hoppa till innehållet" : "Skip to content";
+
   return (
     <html lang={locale}>
       <body>
+        <a className="skip-link" href="#main-content">{skipLabel}</a>
         <JsonLd data={structuredData} />
         <Header locale={locale} />
-        <main>{children}</main>
+        <main id="main-content" tabIndex={-1}>{children}</main>
         <Footer locale={locale} newsletter={<NewsletterSignup locale={locale} variant="footer" />} />
         <CookieConsent />
       </body>
