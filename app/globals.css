@@ -284,6 +284,10 @@ main:focus { outline: none; }
 .home-hero-inner { min-height: min(70vh, 700px); }
 .desktop-nav { display: flex; }
 .mobile-menu { display: none; }
+.cookie-consent-panel { position: fixed; z-index: 50; right: 1rem; bottom: 1rem; left: 1rem; max-width: 48rem; max-height: calc(100vh - 2rem); margin-inline: auto; overflow-y: auto; }
+@supports (height: 100dvh) {
+  .cookie-consent-panel { max-height: calc(100dvh - 2rem); }
+}
 .language-switcher { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem; border-left: 1px solid rgba(25,22,19,.1); padding-left: .75rem; }
 .language-switcher a { display: inline-flex; white-space: nowrap; padding-inline: .5rem; }
 .desktop-nav [aria-current="page"],

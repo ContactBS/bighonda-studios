@@ -146,11 +146,16 @@ export function CookieConsent() {
     setManage(false);
   }
 
+  function close() {
+    setOpen(false);
+    setManage(false);
+  }
+
   return (
     <section
       aria-label={labels.bannerTitle}
       aria-modal="false"
-      className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-3xl border border-ink/15 bg-paper p-5 shadow-soft"
+      className="cookie-consent-panel border border-ink/15 bg-paper p-5 shadow-soft"
       ref={panelRef}
       role="dialog"
     >
@@ -184,23 +189,24 @@ export function CookieConsent() {
           ) : null}
         </div>
         <div className="flex flex-wrap gap-2 md:max-w-48">
+          <button className="min-h-11 rounded-sm bg-ink px-4 py-2 text-sm font-semibold text-bone" onClick={() => save(true)} type="button">
+            {labels.acceptAll}
+          </button>
+          <button className="min-h-11 rounded-sm border border-ink/20 bg-bone px-4 py-2 text-sm font-semibold text-ink" onClick={() => save(false)} type="button">
+            {labels.reject}
+          </button>
           {manage ? (
-            <button className="min-h-11 rounded-sm bg-ink px-4 py-2 text-sm font-semibold text-bone" onClick={() => save(embeddedMedia)} type="button">
+            <button className="min-h-11 rounded-sm border border-ink/20 bg-paper px-4 py-2 text-sm font-semibold text-ink" onClick={() => save(embeddedMedia)} type="button">
               {labels.save}
             </button>
           ) : (
-            <>
-              <button className="min-h-11 rounded-sm bg-ink px-4 py-2 text-sm font-semibold text-bone" onClick={() => save(true)} type="button">
-                {labels.acceptAll}
-              </button>
-              <button className="min-h-11 rounded-sm border border-ink/20 bg-bone px-4 py-2 text-sm font-semibold text-ink" onClick={() => save(false)} type="button">
-                {labels.reject}
-              </button>
-              <button className="min-h-11 rounded-sm border border-ink/20 bg-paper px-4 py-2 text-sm font-semibold text-ink" onClick={() => setManage(true)} type="button">
-                {labels.manage}
-              </button>
-            </>
+            <button className="min-h-11 rounded-sm border border-ink/20 bg-paper px-4 py-2 text-sm font-semibold text-ink" onClick={() => setManage(true)} type="button">
+              {labels.manage}
+            </button>
           )}
+          <button className="min-h-11 rounded-sm border border-ink/20 bg-paper px-4 py-2 text-sm font-semibold text-ink" onClick={close} type="button">
+            {labels.close}
+          </button>
         </div>
       </div>
     </section>
