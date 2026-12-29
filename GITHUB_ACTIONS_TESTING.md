@@ -1,6 +1,6 @@
 # GitHub Actions privacy tests
 
-The **Network privacy** workflow runs on Ubuntu 24.04 with Node.js 22. It installs the project's locked dependencies with `npm ci`, then Playwright's Chromium, Firefox, WebKit, and their Linux dependencies. It runs `npm run lint`, `npm test`, and `npm run test:privacy -- --browsers=all`. The privacy command builds and starts the production site locally; the workflow does not run a separate build.
+The **Network privacy** workflow runs on Ubuntu 24.04 with Node.js 22. It installs the project's locked dependencies with `npm ci`, then Playwright's Chromium, Firefox, WebKit, and their Linux dependencies. It runs `npm run lint`, `npm test`, `npm run test:privacy -- --browsers=all`, and the Playwright browser consent regressions. The privacy command builds and starts the production site locally; the workflow does not run a separate build.
 
 No production login, Vercel credentials, newsletter signup, or payment service is needed. The job has read-only repository permission and cannot deploy or push. The report contains domains and consent states, not full URLs, cookies, headers, credentials, or request bodies.
 

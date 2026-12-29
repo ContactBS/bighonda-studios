@@ -54,6 +54,10 @@ jobs:
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.browsers.outcome == 'success' }}
         run: npm run test:privacy -- --browsers=all
 
+      - name: Run browser consent regressions
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.browsers.outcome == 'success' }}
+        run: npx playwright test
+
       - name: Confirm overall privacy result
         if: ${{ success() }}
         run: >-

@@ -101,6 +101,18 @@ async function visit(page, route, expected, browser, phase) {
   }
   await delay(800);
   check((await choice(page)) === expected, `${browser}: ${phase}: ${route[0]} consent persisted`);
+  if (route[0] === "Podcast episode") {
+    const audio = page.locator('audio[src^="https://media.transistor.fm/"]');
+    const audioCount = await audio.count();
+    if (expected === true) {
+      check(audioCount === 1, `${browser}: ${phase}: podcast audio source attached after media consent`);
+      if (audioCount === 1) check(await audio.evaluate((element) => element.paused && !element.autoplay), `${browser}: ${phase}: podcast audio does not autoplay`);
+    } else {
+      check(audioCount === 0 && await page.locator("audio").count() === 0, `${browser}: ${phase}: podcast audio element and source absent`);
+      check(await page.getByRole("button", { name: "Enable embedded media" }).isVisible(), `${browser}: ${phase}: podcast consent placeholder visible`);
+    }
+    check(await page.getByRole("heading", { name: "About this episode" }).isVisible(), `${browser}: ${phase}: podcast notes remain readable`);
+  }
   const count = await page.locator('iframe[src^="https://www.youtube.com/"], iframe[src^="https://www.youtube-nocookie.com/"], iframe[src^="https://open.spotify.com/"]').count();
   if (expected !== true) check(count === 0, `${browser}: ${phase}: ${route[0]} optional embeds absent`);
   if (expected === true && ["Teaching Videos", "Music by Saul"].includes(route[0])) {
@@ -167,6 +179,9 @@ function writeReport() {
   const unexpected = requests.filter((request) => blocked.has(request.phase) && request.category !== "Necessary local site");
   if (unexpected.length) failures.push(`${unexpected.length} external browser request(s) occurred while optional media was disabled`);
   for (const browser of completed) {
+    for (const phase of blocked) {
+      check(!requests.some((item) => item.browser === browser && item.phase === phase && item.host === "media.transistor.fm"), `${browser}: ${phase}: no Transistor audio requests`);
+    }
     for (const [provider, route] of [["YouTube", "Teaching Videos"], ["Spotify", "Music by Saul"]]) {
       check(requests.some((item) => item.browser === browser && item.phase === "Accepted media" && item.route === route && item.category === provider && item.type === "document" && item.frame === "embedded"), `${browser}: ${provider} received an embed document request on ${route} after consent`);
     }

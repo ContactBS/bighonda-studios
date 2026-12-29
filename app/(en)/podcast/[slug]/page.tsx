@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/JsonLd";
+import { ConsentPodcastAudio } from "@/components/ConsentPodcastAudio";
 import { NewsletterSignup } from "@/components/NewsletterSignup";
 import { ShareLink } from "@/components/ShareLink";
 import { absoluteUrl, podcast, site } from "@/lib/content";
@@ -97,7 +98,7 @@ export default async function PodcastEpisodePage({ params }: Props) {
               </dl>
             </header>
 
-            {episode.audioUrl ? <section aria-labelledby="episode-audio" className="mt-10"><h2 className="font-serif text-3xl" id="episode-audio">{labels.listen}</h2><audio className="mt-5 w-full" controls preload="none" src={episode.audioUrl}>Your browser does not support audio playback.</audio></section> : null}
+            {episode.audioUrl ? <section aria-labelledby="episode-audio" className="mt-10"><h2 className="font-serif text-3xl" id="episode-audio">{labels.listen}</h2><ConsentPodcastAudio audioUrl={episode.audioUrl} episodeUrl={episode.url || podcast.url} /></section> : null}
 
             <section aria-labelledby="episode-notes" className="mt-12 episode-copy">
               <h2 className="font-serif text-3xl" id="episode-notes">{labels.notes}</h2>
