@@ -72,15 +72,29 @@ test("acceptance, withdrawal, and saved changes update optional video", async ({
 });
 
 test("Spotify embed is gated and removed when consent is withdrawn", async ({ page }) => {
+  const dialog = page.getByRole("dialog", { name: "Cookie choices" });
+  const player = page.locator(spotifyFrame);
   await page.goto("/music-by-saul");
-  await expect(page.locator(spotifyFrame)).toHaveCount(0);
+  // Resolve the first-visit banner before using controls underneath it on mobile.
+  await expect(dialog).toBeVisible();
+  await expect(player).toHaveCount(0);
+  await dialog.getByRole("button", { name: "Reject non-essential" }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(player).toHaveCount(0);
   await page.getByRole("button", { name: "Allow embedded media" }).click();
-  await expect(page.getByRole("dialog", { name: "Cookie choices" })).toBeVisible();
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("checkbox", { name: /Optional media embeds/ })).not.toBeChecked();
+  await expect(player).toHaveCount(0);
   await page.getByRole("button", { name: "Accept all" }).click();
-  await expect(page.locator(spotifyFrame)).toHaveCount(1);
+  await expect(player).toHaveCount(1);
   await page.getByRole("button", { name: "Cookie settings" }).click();
   await page.getByRole("button", { name: "Reject non-essential" }).click();
-  await expect(page.locator(spotifyFrame)).toHaveCount(0);
+  await expect(dialog).toHaveCount(0);
+  await expect(player).toHaveCount(0);
+  await page.reload();
+  await page.getByRole("button", { name: "Cookie settings" }).click();
+  await expect(dialog.getByRole("checkbox", { name: /Optional media embeds/ })).not.toBeChecked();
+  await expect(player).toHaveCount(0);
 });
 
 for (const { path, settings, title, reject, close } of [
