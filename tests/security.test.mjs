@@ -56,7 +56,8 @@ test("registration-pending configuration keeps direct payments off", () => {
 test("current media links produce valid embed URLs", () => {
   const videos = readJson("videos.json");
   const music = readJson("music.json");
-  assert.equal(getVideoEmbedUrl(videos[0].videoUrl), "https://www.youtube.com/embed/BLuYqPFmHpM");
+  assert.equal(getVideoEmbedUrl(videos[0].videoUrl), "https://www.youtube-nocookie.com/embed/BLuYqPFmHpM");
+  assert.equal(getVideoEmbedUrl("https://www.youtube-nocookie.com/embed/BLuYqPFmHpM"), "https://www.youtube-nocookie.com/embed/BLuYqPFmHpM");
   assert.equal(getSpotifyArtistEmbedUrl(music.spotifyArtistUrl), "https://open.spotify.com/embed/artist/3VAf94I2r5ER901moq1pfu");
   assert.equal(getVideoEmbedUrl("https://vimeo.com/123456"), "https://player.vimeo.com/video/123456");
   assert.equal(getVideoEmbedUrl("javascript:alert(1)"), "");

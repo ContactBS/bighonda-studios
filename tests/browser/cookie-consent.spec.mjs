@@ -1,11 +1,11 @@
 import { expect, test } from "@playwright/test";
 
-const optionalHosts = new Set(["www.youtube.com", "open.spotify.com"]);
-const youtubeFrame = 'iframe[src^="https://www.youtube.com/embed/"]';
+const optionalHosts = new Set(["www.youtube-nocookie.com", "open.spotify.com"]);
+const youtubeFrame = 'iframe[src^="https://www.youtube-nocookie.com/embed/"]';
 const spotifyFrame = 'iframe[src^="https://open.spotify.com/embed/"]';
 
 test.beforeEach(async ({ page }) => {
-  await page.route(/^https:\/\/(?:www\.youtube\.com|open\.spotify\.com)\/embed\//, (route) =>
+  await page.route(/^https:\/\/(?:www\.youtube-nocookie\.com|open\.spotify\.com)\/embed\//, (route) =>
     route.fulfill({ status: 200, contentType: "text/html", body: "<!doctype html><title>Test player</title>" })
   );
 });

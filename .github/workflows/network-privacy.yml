@@ -1,0 +1,66 @@
+name: Network privacy
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - website-security-and-ux-audit
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  privacy:
+    name: Chromium, Firefox, and WebKit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      PLAYWRIGHT_BROWSERS_PATH: .playwright-browsers
+      NETWORK_PRIVACY_REPORT_PATH: ${{ runner.temp }}/NETWORK_PRIVACY_REPORT.md
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          package-manager-cache: false
+
+      - name: Install npm dependencies
+        id: dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers and Linux dependencies
+        id: browsers
+        run: npx playwright install --with-deps chromium firefox webkit
+
+      - name: Validate site content
+        run: npm run lint
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Verify network privacy in all three browsers
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.browsers.outcome == 'success' }}
+        run: npm run test:privacy -- --browsers=all
+
+      - name: Confirm overall privacy result
+        if: ${{ success() }}
+        run: >-
+          node -e "const fs = require('node:fs'); const report = fs.readFileSync(process.env.NETWORK_PRIVACY_REPORT_PATH, 'utf8'); if (!report.includes('**Overall: PASS**')) { console.error('Network privacy report is not PASS'); process.exit(1); }"
+
+      - name: Upload network privacy report
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: network-privacy-report
+          path: ${{ runner.temp }}/NETWORK_PRIVACY_REPORT.md
+          if-no-files-found: error
+          retention-days: 14
